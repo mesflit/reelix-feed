@@ -1,0 +1,481 @@
+/* Reelix web — giriş gerektirmeden izleme. Veri: feed.json (GitHub Action üretir). */
+"use strict";
+
+// ---------------------------------------------------------------- Diller
+const I18N = {
+  en: { forYou: "For You", latest: "Latest", search: "Search", language: "Language", getApp: "Get the app",
+    searchHint: "Search reels, #tags, @users", commentOnGithub: "Comment on GitHub", comments: "comments",
+    likeOnGithub: "Like on GitHub (sign-in required)", share: "Share", linkCopied: "Link copied",
+    more: "more", less: "less", reels: "Reels", followers: "Followers", following: "Following", likes: "Likes",
+    followOnGithub: "Follow on GitHub", noReels: "No reels yet.", noResults: "No results", accounts: "Accounts",
+    trending: "Trending hashtags", popular: "Popular", noComments: "No comments yet.", loadError: "Couldn't load the feed. Check your connection and try again.",
+    retry: "Try again", removed: "This video was removed", playError: "Couldn't play the video", back: "Back", sound: "Sound", system: "System default" },
+  tr: { forYou: "Senin için", latest: "Yeni", search: "Ara", language: "Dil", getApp: "Uygulamayı indir",
+    searchHint: "Reel, #etiket, @kullanıcı ara", commentOnGithub: "GitHub'da yorum yap", comments: "yorum",
+    likeOnGithub: "GitHub'da beğen (giriş gerekir)", share: "Paylaş", linkCopied: "Link kopyalandı",
+    more: "devamı", less: "daha az", reels: "Reel", followers: "Takipçi", following: "Takip", likes: "Beğeni",
+    followOnGithub: "GitHub'da takip et", noReels: "Henüz reel yok.", noResults: "Sonuç yok", accounts: "Hesaplar",
+    trending: "Gündemdeki etiketler", popular: "Popüler", noComments: "Henüz yorum yok.", loadError: "Akış yüklenemedi. Bağlantını kontrol edip tekrar dene.",
+    retry: "Tekrar dene", removed: "Bu video kaldırılmış", playError: "Video oynatılamadı", back: "Geri", sound: "Ses", system: "Sistem dili" },
+  es: { forYou: "Para ti", latest: "Recientes", search: "Buscar", language: "Idioma", getApp: "Descargar la app",
+    searchHint: "Buscar reels, #etiquetas, @usuarios", commentOnGithub: "Comentar en GitHub", comments: "comentarios",
+    likeOnGithub: "Me gusta en GitHub (requiere iniciar sesión)", share: "Compartir", linkCopied: "Enlace copiado",
+    more: "más", less: "menos", reels: "Reels", followers: "Seguidores", following: "Siguiendo", likes: "Me gusta",
+    followOnGithub: "Seguir en GitHub", noReels: "Aún no hay reels.", noResults: "Sin resultados", accounts: "Cuentas",
+    trending: "Hashtags en tendencia", popular: "Populares", noComments: "Aún no hay comentarios.", loadError: "No se pudo cargar el feed. Revisa tu conexión e inténtalo de nuevo.",
+    retry: "Reintentar", removed: "Este video fue eliminado", playError: "No se pudo reproducir el video", back: "Atrás", sound: "Sonido", system: "Predeterminado del sistema" },
+  pt: { forYou: "Para você", latest: "Recentes", search: "Buscar", language: "Idioma", getApp: "Baixar o app",
+    searchHint: "Buscar reels, #tags, @usuários", commentOnGithub: "Comentar no GitHub", comments: "comentários",
+    likeOnGithub: "Curtir no GitHub (requer login)", share: "Compartilhar", linkCopied: "Link copiado",
+    more: "mais", less: "menos", reels: "Reels", followers: "Seguidores", following: "Seguindo", likes: "Curtidas",
+    followOnGithub: "Seguir no GitHub", noReels: "Ainda não há reels.", noResults: "Nenhum resultado", accounts: "Contas",
+    trending: "Hashtags em alta", popular: "Populares", noComments: "Ainda não há comentários.", loadError: "Não foi possível carregar o feed. Verifique sua conexão e tente novamente.",
+    retry: "Tentar novamente", removed: "Este vídeo foi removido", playError: "Não foi possível reproduzir o vídeo", back: "Voltar", sound: "Som", system: "Padrão do sistema" },
+  fr: { forYou: "Pour vous", latest: "Récents", search: "Rechercher", language: "Langue", getApp: "Télécharger l’app",
+    searchHint: "Rechercher des reels, #tags, @utilisateurs", commentOnGithub: "Commenter sur GitHub", comments: "commentaires",
+    likeOnGithub: "Aimer sur GitHub (connexion requise)", share: "Partager", linkCopied: "Lien copié",
+    more: "plus", less: "moins", reels: "Reels", followers: "Abonnés", following: "Abonnements", likes: "J’aime",
+    followOnGithub: "Suivre sur GitHub", noReels: "Aucun reel pour l’instant.", noResults: "Aucun résultat", accounts: "Comptes",
+    trending: "Hashtags tendance", popular: "Populaires", noComments: "Aucun commentaire pour l’instant.", loadError: "Impossible de charger le fil. Vérifiez votre connexion et réessayez.",
+    retry: "Réessayer", removed: "Cette vidéo a été supprimée", playError: "Impossible de lire la vidéo", back: "Retour", sound: "Son", system: "Langue du système" },
+  de: { forYou: "Für dich", latest: "Neu", search: "Suchen", language: "Sprache", getApp: "App holen",
+    searchHint: "Reels, #Tags, @Nutzer suchen", commentOnGithub: "Auf GitHub kommentieren", comments: "Kommentare",
+    likeOnGithub: "Auf GitHub liken (Anmeldung nötig)", share: "Teilen", linkCopied: "Link kopiert",
+    more: "mehr", less: "weniger", reels: "Reels", followers: "Follower", following: "Folge ich", likes: "Likes",
+    followOnGithub: "Auf GitHub folgen", noReels: "Noch keine Reels.", noResults: "Keine Ergebnisse", accounts: "Konten",
+    trending: "Angesagte Hashtags", popular: "Beliebt", noComments: "Noch keine Kommentare.", loadError: "Feed konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+    retry: "Erneut versuchen", removed: "Dieses Video wurde entfernt", playError: "Video konnte nicht abgespielt werden", back: "Zurück", sound: "Ton", system: "Systemstandard" },
+  it: { forYou: "Per te", latest: "Recenti", search: "Cerca", language: "Lingua", getApp: "Scarica l’app",
+    searchHint: "Cerca reel, #tag, @utenti", commentOnGithub: "Commenta su GitHub", comments: "commenti",
+    likeOnGithub: "Mi piace su GitHub (accesso richiesto)", share: "Condividi", linkCopied: "Link copiato",
+    more: "altro", less: "meno", reels: "Reel", followers: "Follower", following: "Seguiti", likes: "Mi piace",
+    followOnGithub: "Segui su GitHub", noReels: "Ancora nessun reel.", noResults: "Nessun risultato", accounts: "Account",
+    trending: "Hashtag di tendenza", popular: "Popolari", noComments: "Ancora nessun commento.", loadError: "Impossibile caricare il feed. Controlla la connessione e riprova.",
+    retry: "Riprova", removed: "Questo video è stato rimosso", playError: "Impossibile riprodurre il video", back: "Indietro", sound: "Audio", system: "Predefinita di sistema" },
+  ru: { forYou: "Для вас", latest: "Новое", search: "Поиск", language: "Язык", getApp: "Скачать приложение",
+    searchHint: "Поиск рилсов, #тегов, @пользователей", commentOnGithub: "Комментировать на GitHub", comments: "комментариев",
+    likeOnGithub: "Лайк на GitHub (нужен вход)", share: "Поделиться", linkCopied: "Ссылка скопирована",
+    more: "ещё", less: "свернуть", reels: "Рилсы", followers: "Подписчики", following: "Подписки", likes: "Лайки",
+    followOnGithub: "Подписаться на GitHub", noReels: "Рилсов пока нет.", noResults: "Ничего не найдено", accounts: "Аккаунты",
+    trending: "Популярные хэштеги", popular: "Популярное", noComments: "Комментариев пока нет.", loadError: "Не удалось загрузить ленту. Проверьте подключение и попробуйте ещё раз.",
+    retry: "Повторить", removed: "Это видео удалено", playError: "Не удалось воспроизвести видео", back: "Назад", sound: "Звук", system: "Как в системе" },
+  id: { forYou: "Untuk Anda", latest: "Terbaru", search: "Cari", language: "Bahasa", getApp: "Unduh aplikasi",
+    searchHint: "Cari reel, #tagar, @pengguna", commentOnGithub: "Komentar di GitHub", comments: "komentar",
+    likeOnGithub: "Suka di GitHub (perlu masuk)", share: "Bagikan", linkCopied: "Tautan disalin",
+    more: "selengkapnya", less: "lebih sedikit", reels: "Reel", followers: "Pengikut", following: "Mengikuti", likes: "Suka",
+    followOnGithub: "Ikuti di GitHub", noReels: "Belum ada reel.", noResults: "Tidak ada hasil", accounts: "Akun",
+    trending: "Tagar populer", popular: "Populer", noComments: "Belum ada komentar.", loadError: "Tidak dapat memuat feed. Periksa koneksi Anda dan coba lagi.",
+    retry: "Coba lagi", removed: "Video ini telah dihapus", playError: "Tidak dapat memutar video", back: "Kembali", sound: "Suara", system: "Default sistem" },
+};
+const LANG_NAMES = { en: "English", tr: "Türkçe", es: "Español", pt: "Português", fr: "Français", de: "Deutsch", it: "Italiano", ru: "Русский", id: "Bahasa Indonesia" };
+
+function pickLang() {
+  const saved = localStore("lang");
+  if (saved && I18N[saved]) return saved;
+  for (const l of navigator.languages || [navigator.language || "en"]) {
+    const code = l.toLowerCase().split("-")[0];
+    if (I18N[code]) return code;
+    if (code === "in") return "id";
+  }
+  return "en";
+}
+let lang = pickLang();
+const t = (k) => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+
+function localStore(k, v) {
+  try {
+    if (v === undefined) return localStorage.getItem("reelix:" + k);
+    if (v === null) localStorage.removeItem("reelix:" + k); else localStorage.setItem("reelix:" + k, v);
+  } catch (_) { return null; }
+}
+
+function applyI18n() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => (el.title = t(el.dataset.i18nTitle)));
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => (el.placeholder = t(el.dataset.i18nPlaceholder)));
+}
+
+// ---------------------------------------------------------------- Yardımcılar
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+const icon = (name, fill) => h("span", { class: "ms" + (fill ? " fill" : "") }, name);
+const fmtNum = (n) => n < 1000 ? String(n) : new Intl.NumberFormat(lang, { notation: "compact", maximumFractionDigits: 1 }).format(n);
+function ago(iso) {
+  const s = (Date.now() - Date.parse(iso)) / 1000;
+  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" });
+  if (s < 60) return rtf.format(0, "second");
+  if (s < 3600) return rtf.format(-Math.floor(s / 60), "minute");
+  if (s < 86400) return rtf.format(-Math.floor(s / 3600), "hour");
+  if (s < 604800) return rtf.format(-Math.floor(s / 86400), "day");
+  return new Date(iso).toLocaleDateString(lang, { year: "numeric", month: "short", day: "numeric" });
+}
+let snackTimer;
+function snack(text) {
+  const el = document.getElementById("snackbar");
+  el.textContent = text; el.hidden = false;
+  clearTimeout(snackTimer); snackTimer = setTimeout(() => (el.hidden = true), 2500);
+}
+
+// Uygulamadaki ReelFormat ile aynı kurallar
+const MARKER = /<!--\s*reel:(\S+?)\s*-->/;
+const THUMB = /<!--\s*thumb:(\S+?)\s*-->/;
+const ATTACH = /https:\/\/github\.com\/user-attachments\/assets\/[0-9a-fA-F-]+/;
+const DIRECT = /https?:\/\/[^\s)"'<>]+?\.(?:mp4|webm|mov|m4v)(?:\?[^\s)"'<>]*)?/i;
+const TOKEN = /(?<![\p{L}\p{N}_])([#@])([\p{L}\p{N}_-]{1,40})/gu;
+function parseReel(r) {
+  const body = r.body || "";
+  const video = (body.match(MARKER) || [])[1] || (body.match(ATTACH) || [])[0] || (body.match(DIRECT) || [])[0] || null;
+  const thumb = (body.match(THUMB) || [])[1] || null;
+  const caption = body
+    .replace(new RegExp(MARKER, "g"), "").replace(new RegExp(THUMB, "g"), "")
+    .replace(/!\[[^\]]*]\([^)]*\)/g, "").replace(new RegExp(ATTACH, "g"), "").replace(new RegExp(DIRECT, "gi"), "")
+    .replace(/<video[^>]*>[\s\S]*?<\/video>|<[^>]+>/g, "").replace(/\[[^\]]*]\(\s*\)/g, "").replace(/🎬/g, "")
+    .split("\n").map((l) => l.trim()).filter(Boolean).join("\n").trim() || r.title;
+  const tags = [...caption.matchAll(TOKEN)].filter((m) => m[1] === "#").map((m) => m[2].toLowerCase());
+  return { ...r, video, thumb, caption, tags };
+}
+
+/** #etiket ve @kullanıcı linkli metin (güvenli: sadece metin düğümleri). */
+function richText(text) {
+  const frag = document.createDocumentFragment();
+  let last = 0;
+  for (const m of text.matchAll(TOKEN)) {
+    frag.append(text.slice(last, m.index));
+    const href = m[1] === "#" ? `#/t/${encodeURIComponent(m[2].toLowerCase())}` : `#/u/${encodeURIComponent(m[2])}`;
+    frag.append(h("a", { href }, m[0]));
+    last = m.index + m[0].length;
+  }
+  frag.append(text.slice(last));
+  return frag;
+}
+
+// ---------------------------------------------------------------- Veri
+const state = { reels: [], byNumber: new Map(), users: {}, muted: true, loaded: false };
+
+async function load() {
+  const res = await fetch("feed.json?v=" + Math.floor(Date.now() / 60000), { cache: "no-cache" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  state.reels = (data.reels || []).map(parseReel).filter((r) => r.video);
+  state.byNumber = new Map(state.reels.map((r) => [r.number, r]));
+  state.users = data.users || {};
+  state.loaded = true;
+}
+
+function trendScore(r) {
+  const ageH = Math.max(0, (Date.now() - Date.parse(r.createdAt)) / 3.6e6);
+  return (r.likes + 2 * r.comments + 1) / Math.pow(ageH + 2, 1.2);
+}
+let forYouCache = null;
+function forYou() {
+  if (!forYouCache) {
+    forYouCache = state.reels
+      .map((r) => [r, trendScore(r) * (0.6 + Math.random() * 0.8)])
+      .sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+    // aynı yazar art arda gelmesin
+    const out = [], rest = forYouCache.slice();
+    while (rest.length) {
+      const recent = out.slice(-2).map((r) => r.author);
+      const i = Math.max(0, rest.findIndex((r) => !recent.includes(r.author)));
+      out.push(rest.splice(i, 1)[0]);
+    }
+    forYouCache = out;
+  }
+  return forYouCache;
+}
+
+// ---------------------------------------------------------------- Akış görünümü
+const view = document.getElementById("view");
+let observer = null;
+let current = null;
+
+function setTopbar(mode, activeTab) {
+  const bar = document.getElementById("topbar");
+  bar.classList.toggle("solid", mode === "page");
+  document.getElementById("tabs").hidden = mode === "page";
+  document.querySelectorAll("#tabs a").forEach((a) => a.classList.toggle("active", a.dataset.tab === activeTab));
+}
+
+function teardown() {
+  if (observer) observer.disconnect();
+  observer = null; current = null;
+  view.querySelectorAll("video").forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); });
+  view.replaceChildren();
+}
+
+function renderFeed(list, startNumber, opts = {}) {
+  teardown();
+  setTopbar("feed", opts.tab);
+  if (!list.length) {
+    view.append(h("div", { class: "page" }, h("p", { class: "empty" }, t("noReels"))));
+    return;
+  }
+  const feed = h("div", { class: "feed" });
+  const sections = list.map((r) => reelSection(r));
+  feed.append(...sections);
+  if (opts.back) feed.append(); // geri tuşu aşağıda
+  view.append(feed);
+  if (opts.back) view.append(h("button", { class: "icon-btn back", title: t("back"), onclick: () => history.back() }, icon("arrow_back")));
+
+  observer = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting && e.intersectionRatio > 0.6) activate(e.target);
+  }, { threshold: [0.6] });
+  sections.forEach((s) => observer.observe(s));
+
+  const start = Math.max(0, list.findIndex((r) => r.number === startNumber));
+  requestAnimationFrame(() => { sections[start].scrollIntoView({ behavior: "instant" }); activate(sections[start]); });
+}
+
+function activate(section) {
+  if (current === section) return;
+  if (current) { const v = current.querySelector("video"); v.pause(); }
+  current = section;
+  const v = section.querySelector("video");
+  if (!v.src) v.src = v.dataset.src;
+  v.muted = state.muted;
+  v.currentTime = 0;
+  v.play().catch(() => { v.muted = true; state.muted = true; updateMuteIcons(); v.play().catch(() => {}); });
+  // sonrakini önceden yükle
+  const next = section.nextElementSibling;
+  if (next) { const nv = next.querySelector("video"); if (nv && !nv.src) { nv.preload = "metadata"; nv.src = nv.dataset.src; } }
+  const r = state.byNumber.get(Number(section.dataset.number));
+  if (r && location.hash.startsWith("#/r/")) history.replaceState(null, "", "#/r/" + r.number);
+}
+
+function updateMuteIcons() {
+  document.querySelectorAll(".mute .ms").forEach((el) => (el.textContent = state.muted ? "volume_off" : "volume_up"));
+  document.querySelectorAll(".reel video").forEach((v) => (v.muted = state.muted));
+}
+
+function reelSection(r) {
+  const video = h("video", { "data-src": r.video, poster: r.thumb, playsinline: true, loop: true, preload: "none" });
+  video.muted = true;
+  const center = h("div", { class: "center-icon" });
+  const bar = h("div");
+  const progress = h("div", { class: "progress", onclick: (e) => {
+    const rect = progress.getBoundingClientRect();
+    if (video.duration) video.currentTime = ((e.clientX - rect.left) / rect.width) * video.duration;
+  } }, bar);
+  video.addEventListener("timeupdate", () => { if (video.duration) bar.style.width = (video.currentTime / video.duration) * 100 + "%"; });
+  video.addEventListener("loadedmetadata", () => {
+    const sec = video.closest(".reel");
+    const va = video.videoWidth / video.videoHeight, sa = sec.clientWidth / sec.clientHeight;
+    video.classList.toggle("fill", 1 - Math.min(va, sa) / Math.max(va, sa) <= 0.2);
+  });
+  video.addEventListener("error", () => {
+    if (!video.getAttribute("src")) return;
+    center.replaceChildren(h("div", { class: "notice" }, h("div", { class: "card" }, icon("videocam_off"), h("p", {}, t("removed")))));
+  });
+
+  let tapTimer = null;
+  const tap = h("div", { class: "tap", onclick: () => {
+    if (tapTimer) { // çift dokunuş: kalp (beğeni GitHub'da)
+      clearTimeout(tapTimer); tapTimer = null;
+      center.replaceChildren(h("div", { class: "heart-burst" }, icon("favorite", true)));
+      snack(t("likeOnGithub"));
+      return;
+    }
+    tapTimer = setTimeout(() => {
+      tapTimer = null;
+      if (state.muted) { state.muted = false; updateMuteIcons(); }
+      if (video.paused) { video.play(); center.replaceChildren(); } else { video.pause(); center.replaceChildren(icon("play_arrow", true)); }
+    }, 250);
+  } });
+
+  const captionEl = h("div", { class: "caption" }, richText(r.caption));
+  const moreBtn = r.caption.length > 90 || (r.caption.match(/\n/g) || []).length >= 2
+    ? h("button", { class: "more", onclick: () => { const o = captionEl.classList.toggle("open"); moreBtn.textContent = o ? t("less") : t("more"); } }, t("more"))
+    : null;
+
+  const share = async () => {
+    const url = location.origin + location.pathname + "#/r/" + r.number;
+    try {
+      if (navigator.share) await navigator.share({ title: "Reelix", text: "@" + r.author, url });
+      else { await navigator.clipboard.writeText(url); snack(t("linkCopied")); }
+    } catch (_) {}
+  };
+
+  return h("section", { class: "reel", "data-number": r.number },
+    video, tap, center,
+    h("button", { class: "mute", title: t("sound"), onclick: () => { state.muted = !state.muted; updateMuteIcons(); } },
+      icon(state.muted ? "volume_off" : "volume_up")),
+    h("div", { class: "info" },
+      h("a", { class: "author", href: "#/u/" + encodeURIComponent(r.author) },
+        h("img", { src: r.avatarUrl, alt: "", loading: "lazy" }), "@" + r.author, h("time", {}, "· " + ago(r.createdAt))),
+      captionEl, moreBtn),
+    h("div", { class: "side" },
+      h("a", { class: "act", href: r.url, target: "_blank", rel: "noopener", title: t("likeOnGithub") }, icon("favorite"), fmtNum(r.likes)),
+      h("button", { class: "act", onclick: () => openComments(r) }, icon("chat_bubble"), fmtNum(r.comments)),
+      h("button", { class: "act", onclick: share }, icon("share"), t("share")),
+      h("a", { class: "act", href: r.url, target: "_blank", rel: "noopener", title: "GitHub" }, icon("open_in_new"), "")),
+    progress);
+}
+
+function openComments(r) {
+  const sheet = document.getElementById("commentsSheet");
+  document.getElementById("commentsTitle").textContent = fmtNum(r.comments) + " " + t("comments");
+  const list = document.getElementById("commentsList");
+  list.replaceChildren(...(r.recentComments.length ? r.recentComments.map((c) =>
+    h("div", { class: "comment" },
+      h("img", { src: c.avatarUrl, alt: "", loading: "lazy" }),
+      h("div", {},
+        h("a", { class: "who", href: "#/u/" + encodeURIComponent(c.author), onclick: () => (sheet.hidden = true) }, "@" + c.author + " · " + ago(c.createdAt)),
+        h("div", { class: "body" }, richText(c.body))))) : [h("p", { class: "empty" }, t("noComments"))]));
+  document.getElementById("commentOnGithub").href = r.url + "#discussion-comment-form";
+  sheet.hidden = false;
+}
+
+// ---------------------------------------------------------------- Sayfalar
+function tiles(list, link) {
+  return h("div", { class: "grid" }, list.map((r) =>
+    h("a", { class: "tile", href: link(r) },
+      r.thumb ? h("img", { src: r.thumb, alt: "", loading: "lazy" }) : h("div", { class: "txt" }, r.caption.slice(0, 80)),
+      h("div", { class: "likes" }, icon("favorite", true), fmtNum(r.likes)))));
+}
+
+function page(...children) {
+  teardown();
+  setTopbar("page");
+  view.append(h("div", { class: "page" },
+    h("button", { class: "icon-btn back", title: t("back"), onclick: () => (history.length > 1 ? history.back() : (location.hash = "#/")) }, icon("arrow_back")),
+    h("div", { class: "page-inner" }, children)));
+}
+
+function renderProfile(login) {
+  const mine = state.reels.filter((r) => r.author.toLowerCase() === login.toLowerCase());
+  const u = state.users[mine[0]?.author || login] || {};
+  const likes = mine.reduce((s, r) => s + r.likes, 0);
+  page(
+    h("div", { class: "profile-head" },
+      h("img", { src: u.avatarUrl || mine[0]?.avatarUrl || `https://github.com/${encodeURIComponent(login)}.png`, alt: "" }),
+      h("h1", {}, u.name || login), h("div", {}, "@" + login),
+      h("div", { class: "stats" },
+        h("div", {}, h("b", {}, fmtNum(mine.length)), h("span", {}, t("reels"))),
+        h("div", {}, h("b", {}, fmtNum(u.following ?? 0)), h("span", {}, t("following"))),
+        h("div", {}, h("b", {}, fmtNum(u.followers ?? 0)), h("span", {}, t("followers"))),
+        h("div", {}, h("b", {}, fmtNum(likes)), h("span", {}, t("likes")))),
+      u.bio ? h("div", { class: "bio" }, richText(u.bio)) : null,
+      h("a", { class: "filled-btn", href: `https://github.com/${encodeURIComponent(login)}`, target: "_blank", rel: "noopener" },
+        icon("person_add"), t("followOnGithub"))),
+    mine.length ? tiles(mine, (r) => `#/u/${encodeURIComponent(login)}/${r.number}`) : h("p", { class: "empty" }, t("noReels")));
+}
+
+function renderTag(tag) {
+  const list = state.reels.filter((r) => r.tags.includes(tag.toLowerCase()));
+  page(h("h2", { class: "section-title" }, "#" + tag + " · " + fmtNum(list.length)),
+    list.length ? tiles(list, (r) => `#/t/${encodeURIComponent(tag)}/${r.number}`) : h("p", { class: "empty" }, t("noResults")));
+}
+
+function renderSearch(q) {
+  const s = q.trim().toLowerCase();
+  if (s.startsWith("#")) { location.replace("#/t/" + encodeURIComponent(s.slice(1))); return; }
+  const term = s.replace(/^@/, "");
+  const reels = state.reels.filter((r) => r.caption.toLowerCase().includes(term) || r.author.toLowerCase().includes(term));
+  const authors = [...new Set(state.reels.map((r) => r.author))].filter((a) => a.toLowerCase().includes(term) ||
+    (state.users[a]?.name || "").toLowerCase().includes(term));
+  page(
+    authors.length ? h("h2", { class: "section-title" }, t("accounts")) : null,
+    authors.map((a) => h("a", { class: "user-row", href: "#/u/" + encodeURIComponent(a) },
+      h("img", { src: state.users[a]?.avatarUrl, alt: "", loading: "lazy" }),
+      h("div", {}, a, state.users[a]?.name ? h("small", {}, state.users[a].name) : null))),
+    h("h2", { class: "section-title" }, t("reels")),
+    reels.length ? tiles(reels, (r) => `#/r/${r.number}`) : h("p", { class: "empty" }, t("noResults")));
+}
+
+// ---------------------------------------------------------------- Yönlendirme
+async function route() {
+  document.querySelectorAll(".sheet-backdrop").forEach((s) => (s.hidden = true));
+  if (!state.loaded) {
+    teardown(); setTopbar("feed", "foryou");
+    view.append(h("div", { class: "loading" }, h("div", { class: "spinner" })));
+    try { await load(); } catch (e) {
+      view.replaceChildren(h("div", { class: "loading" }, h("div", { class: "empty" }, t("loadError"), h("br"), h("br"),
+        h("button", { class: "filled-btn", onclick: () => route() }, t("retry")))));
+      return;
+    }
+  }
+  const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+  const latest = state.reels;
+  switch (parts[0]) {
+    case "latest": return renderFeed(latest, null, { tab: "latest" });
+    case "r": {
+      const n = Number(parts[1]);
+      // Paylaşılan reel önce gelsin, ardından "Senin için" akışı
+      const target = state.byNumber.get(n);
+      const list = target ? [target, ...forYou().filter((r) => r !== target)] : forYou();
+      return renderFeed(list, n, { tab: target ? null : "foryou" });
+    }
+    case "u":
+      if (parts[2]) {
+        const list = state.reels.filter((r) => r.author.toLowerCase() === parts[1].toLowerCase());
+        return renderFeed(list, Number(parts[2]), { back: true });
+      }
+      return renderProfile(parts[1] || "");
+    case "t":
+      if (parts[2]) return renderFeed(state.reels.filter((r) => r.tags.includes(parts[1].toLowerCase())), Number(parts[2]), { back: true });
+      return renderTag(parts[1] || "");
+    case "s": return renderSearch(parts.slice(1).join("/"));
+    default: return renderFeed(forYou(), null, { tab: "foryou" });
+  }
+}
+
+// ---------------------------------------------------------------- Başlat
+function setup() {
+  applyI18n();
+  window.addEventListener("hashchange", route);
+
+  const searchSheet = document.getElementById("searchSheet");
+  document.getElementById("searchBtn").onclick = () => { searchSheet.hidden = false; document.getElementById("searchInput").focus(); };
+  document.getElementById("searchClose").onclick = () => (searchSheet.hidden = true);
+  document.getElementById("searchForm").onsubmit = (e) => {
+    e.preventDefault();
+    const q = document.getElementById("searchInput").value.trim();
+    if (q) location.hash = "#/s/" + encodeURIComponent(q);
+    searchSheet.hidden = true;
+  };
+
+  const langSheet = document.getElementById("langSheet");
+  document.getElementById("langBtn").onclick = () => {
+    const list = document.getElementById("langList");
+    const saved = localStore("lang");
+    const opts = [["", t("system")], ...Object.entries(LANG_NAMES)];
+    list.replaceChildren(...opts.map(([code, name]) => h("button", { onclick: () => {
+      localStore("lang", code || null); lang = pickLang(); applyI18n(); langSheet.hidden = true; route();
+    } }, icon((saved || "") === code ? "radio_button_checked" : "radio_button_unchecked"), name)));
+    langSheet.hidden = false;
+  };
+
+  // Arka plana tıklayınca alt sayfaları kapat
+  document.querySelectorAll(".sheet-backdrop").forEach((s) => s.addEventListener("click", (e) => { if (e.target === s) s.hidden = true; }));
+
+  // Klavye: yukarı/aşağı ok, boşluk, M (ses)
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT") return;
+    const feed = view.querySelector(".feed");
+    if (!feed || !current) return;
+    if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); current.nextElementSibling?.scrollIntoView({ behavior: "smooth" }); }
+    if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); current.previousElementSibling?.scrollIntoView({ behavior: "smooth" }); }
+    if (e.key === " ") { e.preventDefault(); current.querySelector(".tap").click(); }
+    if (e.key === "m") { state.muted = !state.muted; updateMuteIcons(); }
+  });
+
+  // Sekme gizlenince videoyu durdur
+  document.addEventListener("visibilitychange", () => {
+    const v = current?.querySelector("video");
+    if (!v) return;
+    if (document.hidden) v.pause(); else v.play().catch(() => {});
+  });
+
+  route();
+}
+setup();

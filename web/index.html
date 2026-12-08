@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Reelix</title>
+  <meta name="description" content="Short videos, powered by GitHub Discussions.">
+  <meta name="theme-color" content="#0f0b0d">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:title" content="Reelix">
+  <meta property="og:description" content="Short videos, powered by GitHub Discussions.">
+  <meta property="og:image" content="icon-512.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Masaüstü yan menü / mobil alt menü -->
+    <nav class="nav" aria-label="Main">
+      <a class="brand" href="#/">
+        <img src="icon.svg" alt="" width="32" height="32">
+        <span>Reelix</span>
+      </a>
+      <a class="nav-item" href="#/" data-nav="home">
+        <svg viewBox="0 0 24 24"><path d="M12 3 3 10v11h6v-6h6v6h6V10z"/></svg>
+        <span data-i18n="home">Home</span>
+      </a>
+      <a class="nav-item" href="#/explore" data-nav="explore">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm2.2 12.2L7 17l2.8-7.2L17 7z"/></svg>
+        <span data-i18n="explore">Explore</span>
+      </a>
+      <a class="nav-item" id="get-app" href="https://github.com/mesflit/reelix/releases/latest" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2Zm0 18H7V5h10zm-5-2 4-4h-3V7h-2v6H8z"/></svg>
+        <span data-i18n="getApp">Get the app</span>
+      </a>
+      <div class="nav-foot">
+        <label class="lang">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-3a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8ZM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.4 1.1-2.8 1.9-4ZM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4Zm.8 2h3a15.7 15.7 0 0 0 1.4 3.6A8 8 0 0 1 5.1 16Zm3-8h-3a8 8 0 0 1 4.4-3.6C8.9 5.5 8.4 6.7 8.1 8ZM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.4-1.1 2.8-1.9 4Zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4Zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h3a8 8 0 0 1-4.4 3.6ZM16.3 14a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4Z"/></svg>
+          <select id="lang" aria-label="Language"></select>
+        </label>
+        <p class="muted small" id="updated"></p>
+        <p class="muted small"><a href="https://github.com/mesflit/reelix" target="_blank" rel="noopener">GitHub</a></p>
+      </div>
+    </nav>
+
+    <main id="view" tabindex="-1"></main>
+  </div>
+
+  <!-- Yorumlar paneli -->
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+  <aside class="sheet" id="sheet" aria-modal="true" role="dialog" hidden>
+    <header>
+      <h2 id="sheet-title"></h2>
+      <button class="icon-btn" id="sheet-close" aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
+      </button>
+    </header>
+    <div class="sheet-body" id="sheet-body"></div>
+    <footer><a class="btn filled" id="sheet-action" target="_blank" rel="noopener"></a></footer>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

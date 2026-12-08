@@ -1,0 +1,56 @@
+name: Web sitesi ve herkese açık akış
+
+# Herkese açık feed.json'u üretir ve web sürümüyle birlikte GitHub Pages'te yayınlar.
+# Reaksiyonlar (beğeniler) olay tetiklemediği için ayrıca 20 dakikada bir yenilenir.
+on:
+  discussion:
+    types: [created, edited, deleted, closed, reopened, category_changed, transferred]
+  discussion_comment:
+    types: [created, edited, deleted]
+  schedule:
+    - cron: "*/20 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  discussions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: feed.json üret
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REELS_CATEGORY: Reels
+          FEED_OUT: site/feed.json
+        run: python3 .github/scripts/build_feed.py
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
