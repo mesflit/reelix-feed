@@ -179,3 +179,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .actions { margin-left: auto; }
 .topbar.solid .brand { visibility: hidden; }
 .page .back { top: calc(12px + env(safe-area-inset-top)); }
+
+/* Yorum resimleri ve "Devamını oku" */
+.comment .body.clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.read-more { color: var(--primary); font-size: 13px; font-weight: 600; padding: 2px 0; }
+.comment img.cimg { width: auto; height: auto; flex: none; display: block; margin-top: 6px; max-width: 75%; max-height: 260px; border-radius: 12px; background: var(--surface-3); }

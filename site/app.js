@@ -3,63 +3,63 @@
 
 // ---------------------------------------------------------------- Diller
 const I18N = {
-  en: { openInApp: "Open in app", forYou: "For You", latest: "Latest", search: "Search", language: "Language", getApp: "Get the app",
+  en: { readMore: "Read more", showLess: "Show less", openInApp: "Open in app", forYou: "For You", latest: "Latest", search: "Search", language: "Language", getApp: "Get the app",
     searchHint: "Search reels, #tags, @users", commentOnGithub: "Comment on GitHub", comments: "comments",
     likeOnGithub: "Like on GitHub (sign-in required)", share: "Share", linkCopied: "Link copied",
     more: "more", less: "less", reels: "Reels", followers: "Followers", following: "Following", likes: "Likes",
     followOnGithub: "Follow on GitHub", noReels: "No reels yet.", noResults: "No results", accounts: "Accounts",
     trending: "Trending hashtags", popular: "Popular", noComments: "No comments yet.", loadError: "Couldn't load the feed. Check your connection and try again.",
     retry: "Try again", removed: "This video was removed", playError: "Couldn't play the video", back: "Back", sound: "Sound", system: "System default" },
-  tr: { openInApp: "Uygulamada aç", forYou: "Senin için", latest: "Yeni", search: "Ara", language: "Dil", getApp: "Uygulamayı indir",
+  tr: { readMore: "Devamını oku", showLess: "Daha az göster", openInApp: "Uygulamada aç", forYou: "Senin için", latest: "Yeni", search: "Ara", language: "Dil", getApp: "Uygulamayı indir",
     searchHint: "Reel, #etiket, @kullanıcı ara", commentOnGithub: "GitHub'da yorum yap", comments: "yorum",
     likeOnGithub: "GitHub'da beğen (giriş gerekir)", share: "Paylaş", linkCopied: "Link kopyalandı",
     more: "devamı", less: "daha az", reels: "Reel", followers: "Takipçi", following: "Takip", likes: "Beğeni",
     followOnGithub: "GitHub'da takip et", noReels: "Henüz reel yok.", noResults: "Sonuç yok", accounts: "Hesaplar",
     trending: "Gündemdeki etiketler", popular: "Popüler", noComments: "Henüz yorum yok.", loadError: "Akış yüklenemedi. Bağlantını kontrol edip tekrar dene.",
     retry: "Tekrar dene", removed: "Bu video kaldırılmış", playError: "Video oynatılamadı", back: "Geri", sound: "Ses", system: "Sistem dili" },
-  es: { openInApp: "Abrir en la app", forYou: "Para ti", latest: "Recientes", search: "Buscar", language: "Idioma", getApp: "Descargar la app",
+  es: { readMore: "Leer más", showLess: "Mostrar menos", openInApp: "Abrir en la app", forYou: "Para ti", latest: "Recientes", search: "Buscar", language: "Idioma", getApp: "Descargar la app",
     searchHint: "Buscar reels, #etiquetas, @usuarios", commentOnGithub: "Comentar en GitHub", comments: "comentarios",
     likeOnGithub: "Me gusta en GitHub (requiere iniciar sesión)", share: "Compartir", linkCopied: "Enlace copiado",
     more: "más", less: "menos", reels: "Reels", followers: "Seguidores", following: "Siguiendo", likes: "Me gusta",
     followOnGithub: "Seguir en GitHub", noReels: "Aún no hay reels.", noResults: "Sin resultados", accounts: "Cuentas",
     trending: "Hashtags en tendencia", popular: "Populares", noComments: "Aún no hay comentarios.", loadError: "No se pudo cargar el feed. Revisa tu conexión e inténtalo de nuevo.",
     retry: "Reintentar", removed: "Este video fue eliminado", playError: "No se pudo reproducir el video", back: "Atrás", sound: "Sonido", system: "Predeterminado del sistema" },
-  pt: { openInApp: "Abrir no app", forYou: "Para você", latest: "Recentes", search: "Buscar", language: "Idioma", getApp: "Baixar o app",
+  pt: { readMore: "Ler mais", showLess: "Mostrar menos", openInApp: "Abrir no app", forYou: "Para você", latest: "Recentes", search: "Buscar", language: "Idioma", getApp: "Baixar o app",
     searchHint: "Buscar reels, #tags, @usuários", commentOnGithub: "Comentar no GitHub", comments: "comentários",
     likeOnGithub: "Curtir no GitHub (requer login)", share: "Compartilhar", linkCopied: "Link copiado",
     more: "mais", less: "menos", reels: "Reels", followers: "Seguidores", following: "Seguindo", likes: "Curtidas",
     followOnGithub: "Seguir no GitHub", noReels: "Ainda não há reels.", noResults: "Nenhum resultado", accounts: "Contas",
     trending: "Hashtags em alta", popular: "Populares", noComments: "Ainda não há comentários.", loadError: "Não foi possível carregar o feed. Verifique sua conexão e tente novamente.",
     retry: "Tentar novamente", removed: "Este vídeo foi removido", playError: "Não foi possível reproduzir o vídeo", back: "Voltar", sound: "Som", system: "Padrão do sistema" },
-  fr: { openInApp: "Ouvrir dans l’app", forYou: "Pour vous", latest: "Récents", search: "Rechercher", language: "Langue", getApp: "Télécharger l’app",
+  fr: { readMore: "Lire la suite", showLess: "Afficher moins", openInApp: "Ouvrir dans l’app", forYou: "Pour vous", latest: "Récents", search: "Rechercher", language: "Langue", getApp: "Télécharger l’app",
     searchHint: "Rechercher des reels, #tags, @utilisateurs", commentOnGithub: "Commenter sur GitHub", comments: "commentaires",
     likeOnGithub: "Aimer sur GitHub (connexion requise)", share: "Partager", linkCopied: "Lien copié",
     more: "plus", less: "moins", reels: "Reels", followers: "Abonnés", following: "Abonnements", likes: "J’aime",
     followOnGithub: "Suivre sur GitHub", noReels: "Aucun reel pour l’instant.", noResults: "Aucun résultat", accounts: "Comptes",
     trending: "Hashtags tendance", popular: "Populaires", noComments: "Aucun commentaire pour l’instant.", loadError: "Impossible de charger le fil. Vérifiez votre connexion et réessayez.",
     retry: "Réessayer", removed: "Cette vidéo a été supprimée", playError: "Impossible de lire la vidéo", back: "Retour", sound: "Son", system: "Langue du système" },
-  de: { openInApp: "In der App öffnen", forYou: "Für dich", latest: "Neu", search: "Suchen", language: "Sprache", getApp: "App holen",
+  de: { readMore: "Weiterlesen", showLess: "Weniger anzeigen", openInApp: "In der App öffnen", forYou: "Für dich", latest: "Neu", search: "Suchen", language: "Sprache", getApp: "App holen",
     searchHint: "Reels, #Tags, @Nutzer suchen", commentOnGithub: "Auf GitHub kommentieren", comments: "Kommentare",
     likeOnGithub: "Auf GitHub liken (Anmeldung nötig)", share: "Teilen", linkCopied: "Link kopiert",
     more: "mehr", less: "weniger", reels: "Reels", followers: "Follower", following: "Folge ich", likes: "Likes",
     followOnGithub: "Auf GitHub folgen", noReels: "Noch keine Reels.", noResults: "Keine Ergebnisse", accounts: "Konten",
     trending: "Angesagte Hashtags", popular: "Beliebt", noComments: "Noch keine Kommentare.", loadError: "Feed konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
     retry: "Erneut versuchen", removed: "Dieses Video wurde entfernt", playError: "Video konnte nicht abgespielt werden", back: "Zurück", sound: "Ton", system: "Systemstandard" },
-  it: { openInApp: "Apri nell’app", forYou: "Per te", latest: "Recenti", search: "Cerca", language: "Lingua", getApp: "Scarica l’app",
+  it: { readMore: "Leggi tutto", showLess: "Mostra meno", openInApp: "Apri nell’app", forYou: "Per te", latest: "Recenti", search: "Cerca", language: "Lingua", getApp: "Scarica l’app",
     searchHint: "Cerca reel, #tag, @utenti", commentOnGithub: "Commenta su GitHub", comments: "commenti",
     likeOnGithub: "Mi piace su GitHub (accesso richiesto)", share: "Condividi", linkCopied: "Link copiato",
     more: "altro", less: "meno", reels: "Reel", followers: "Follower", following: "Seguiti", likes: "Mi piace",
     followOnGithub: "Segui su GitHub", noReels: "Ancora nessun reel.", noResults: "Nessun risultato", accounts: "Account",
     trending: "Hashtag di tendenza", popular: "Popolari", noComments: "Ancora nessun commento.", loadError: "Impossibile caricare il feed. Controlla la connessione e riprova.",
     retry: "Riprova", removed: "Questo video è stato rimosso", playError: "Impossibile riprodurre il video", back: "Indietro", sound: "Audio", system: "Predefinita di sistema" },
-  ru: { openInApp: "Открыть в приложении", forYou: "Для вас", latest: "Новое", search: "Поиск", language: "Язык", getApp: "Скачать приложение",
+  ru: { readMore: "Читать далее", showLess: "Свернуть", openInApp: "Открыть в приложении", forYou: "Для вас", latest: "Новое", search: "Поиск", language: "Язык", getApp: "Скачать приложение",
     searchHint: "Поиск рилсов, #тегов, @пользователей", commentOnGithub: "Комментировать на GitHub", comments: "комментариев",
     likeOnGithub: "Лайк на GitHub (нужен вход)", share: "Поделиться", linkCopied: "Ссылка скопирована",
     more: "ещё", less: "свернуть", reels: "Рилсы", followers: "Подписчики", following: "Подписки", likes: "Лайки",
     followOnGithub: "Подписаться на GitHub", noReels: "Рилсов пока нет.", noResults: "Ничего не найдено", accounts: "Аккаунты",
     trending: "Популярные хэштеги", popular: "Популярное", noComments: "Комментариев пока нет.", loadError: "Не удалось загрузить ленту. Проверьте подключение и попробуйте ещё раз.",
     retry: "Повторить", removed: "Это видео удалено", playError: "Не удалось воспроизвести видео", back: "Назад", sound: "Звук", system: "Как в системе" },
-  id: { openInApp: "Buka di aplikasi", forYou: "Untuk Anda", latest: "Terbaru", search: "Cari", language: "Bahasa", getApp: "Unduh aplikasi",
+  id: { readMore: "Baca selengkapnya", showLess: "Tampilkan lebih sedikit", openInApp: "Buka di aplikasi", forYou: "Untuk Anda", latest: "Terbaru", search: "Cari", language: "Bahasa", getApp: "Unduh aplikasi",
     searchHint: "Cari reel, #tagar, @pengguna", commentOnGithub: "Komentar di GitHub", comments: "komentar",
     likeOnGithub: "Suka di GitHub (perlu masuk)", share: "Bagikan", linkCopied: "Tautan disalin",
     more: "selengkapnya", less: "lebih sedikit", reels: "Reel", followers: "Pengikut", following: "Mengikuti", likes: "Suka",
@@ -321,6 +321,33 @@ function reelSection(r) {
     progress);
 }
 
+// Yorumdaki resimler/GIF'ler: ![..](url) veya <img src="url">
+const COMMENT_IMG = /!\[[^\]]*]\((https?:\/\/[^)\s]+)\)|<img[^>]*\ssrc="(https?:\/\/[^"]+)"[^>]*>/gi;
+function commentBody(body) {
+  const images = [...body.matchAll(COMMENT_IMG)].map((m) => m[1] || m[2]);
+  const text = body.replace(COMMENT_IMG, "").trim();
+  const wrap = h("div");
+  if (text) {
+    const el = h("div", { class: "body clamp" }, richText(text));
+    wrap.append(el);
+    // Uzun yorumlara "Devamını oku"
+    requestAnimationFrame(() => {
+      if (el.scrollHeight > el.clientHeight + 2) {
+        const btn = h("button", { class: "read-more", onclick: () => {
+          const open = el.classList.toggle("clamp");
+          btn.textContent = open ? t("readMore") : t("showLess");
+        } }, t("readMore"));
+        wrap.append(btn);
+      }
+    });
+  }
+  for (const src of [...new Set(images)]) {
+    wrap.append(h("a", { href: src, target: "_blank", rel: "noopener" },
+      h("img", { class: "cimg", src, alt: "", loading: "lazy" })));
+  }
+  return wrap;
+}
+
 function openComments(r) {
   const sheet = document.getElementById("commentsSheet");
   document.getElementById("commentsTitle").textContent = fmtNum(r.comments) + " " + t("comments");
@@ -330,7 +357,7 @@ function openComments(r) {
       h("img", { src: c.avatarUrl, alt: "", loading: "lazy" }),
       h("div", {},
         h("a", { class: "who", href: "#/u/" + encodeURIComponent(c.author), onclick: () => (sheet.hidden = true) }, "@" + c.author + " · " + ago(c.createdAt)),
-        h("div", { class: "body" }, richText(c.body))))) : [h("p", { class: "empty" }, t("noComments"))]));
+        commentBody(c.body)))) : [h("p", { class: "empty" }, t("noComments"))]));
   document.getElementById("commentOnGithub").href = r.url + "#discussion-comment-form";
   sheet.hidden = false;
 }
