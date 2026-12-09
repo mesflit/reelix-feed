@@ -2,8 +2,9 @@
 """
 Reelix temizlik botu.
 
-"Reels" kategorisindeki açık Discussion'ların video linklerini kontrol eder.
-Video silinmişse (HTTP 404/410) Discussion'a bir not bırakır ve "Outdated" olarak kapatır.
+"Reels" kategorisindeki açık Discussion'ların video ve fotoğraf linklerini kontrol eder.
+Video silinmişse ya da fotoğraf gönderisinin bütün fotoğrafları silinmişse (HTTP 404/410)
+Discussion'a bir not bırakır ve "Outdated" olarak kapatır.
 Reelix uygulaması kapalı Discussion'ları akışta göstermez.
 
 Silmez, sadece kapatır: video geri gelirse Discussion elle yeniden açılabilir.
@@ -23,13 +24,14 @@ DRY_RUN = os.environ.get("DRY_RUN", "false").lower() == "true"
 
 MARKER = re.compile(r"<!--\s*reel:(\S+?)\s*-->")
 ATTACHMENT = re.compile(r"https://github\.com/user-attachments/assets/[0-9a-fA-F-]+")
+PHOTO = re.compile(r"<!--\s*photo:(\S+?)\s*-->")
 DIRECT = re.compile(r"https?://[^\s)\"'<>]+?\.(?:mp4|webm|mov|m4v)(?:\?[^\s)\"'<>]*)?", re.I)
 
 NOTE = (
-    "🤖 Bu reelin videosuna artık ulaşılamıyor (HTTP {code}). "
-    "Paylaşan kişi videoyu ya da `reels-media` deposunu silmiş olabilir, "
+    "🤖 Bu reelin {what} artık ulaşılamıyor (HTTP {code}). "
+    "Paylaşan kişi dosyayı ya da `reels-media` deposunu silmiş olabilir, "
     "bu yüzden gönderi akıştan kaldırıldı.\n\n"
-    "Video geri yüklenirse bu tartışma yeniden açılabilir."
+    "Dosya geri yüklenirse bu tartışma yeniden açılabilir."
 )
 
 
@@ -57,6 +59,18 @@ def extract_video(body):
         return m.group(1)
     m = ATTACHMENT.search(body) or DIRECT.search(body)
     return m.group(0) if m else None
+
+
+def is_gone(url):
+    """404/410 ise (yanlış alarm olmasın diye iki kez sorarak) HTTP kodunu, değilse None döner.
+    Ağ hatasında "unknown" döner."""
+    code = status_of(url)
+    if code in (404, 410):
+        time.sleep(3)
+        code = status_of(url)
+    if code is None:
+        return "unknown"
+    return code if code in (404, 410) else None
 
 
 def status_of(url):
@@ -104,11 +118,11 @@ def open_reels(cat):
         after = conn["pageInfo"]["endCursor"]
 
 
-def close(discussion_id, code):
+def close(discussion_id, code, what):
     gql(
         """mutation($id:ID!,$b:String!){
              addDiscussionComment(input:{discussionId:$id, body:$b}){ comment{ id } } }""",
-        {"id": discussion_id, "b": NOTE.format(code=code)},
+        {"id": discussion_id, "b": NOTE.format(code=code, what=what)},
     )
     gql(
         """mutation($id:ID!){
@@ -121,31 +135,43 @@ def main():
     cat = category_id()
     checked, closed, unknown = 0, [], 0
     for d in open_reels(cat):
-        url = extract_video(d["body"] or "")
-        if not url:
+        body = d["body"] or ""
+        author = (d["author"] or {}).get("login", "ghost")
+        video = extract_video(body)
+        photos = PHOTO.findall(body)
+        if not video and not photos:
             continue
         checked += 1
-        code = status_of(url)
-        if code in (404, 410):
-            time.sleep(3)
-            code = status_of(url)  # yanlış alarm olmasın diye bir kez daha
-        author = (d["author"] or {}).get("login", "ghost")
-        if code in (404, 410):
-            print(f"#{d['number']} @{author}: video yok ({code}) -> kapatılıyor")
-            if not DRY_RUN:
-                close(d["id"], code)
-            closed.append(d)
-        elif code is None:
-            unknown += 1
+
+        if video:
+            gone, what = is_gone(video), "videosuna"
         else:
-            print(f"#{d['number']} @{author}: {code} OK")
+            # Fotoğraf gönderisi: hepsi silinmişse kapat (biri bile duruyorsa gönderi hâlâ görünür)
+            results = [is_gone(u) for u in photos]
+            what = "fotoğraflarına"
+            if "unknown" in results:
+                gone = "unknown"
+            elif all(r in (404, 410) for r in results):
+                gone = results[0]
+            else:
+                gone = None
+
+        if gone == "unknown":
+            unknown += 1
+        elif gone:
+            print(f"#{d['number']} @{author}: dosya yok ({gone}) -> kapatılıyor")
+            if not DRY_RUN:
+                close(d["id"], gone, what)
+            closed.append(d)
+        else:
+            print(f"#{d['number']} @{author}: OK")
         time.sleep(0.3)
 
     summary = [
         "## Reelix temizlik",
         "",
         f"- Kontrol edilen reel: **{checked}**",
-        f"- Kapatılan (video silinmiş): **{len(closed)}**" + (" _(deneme modu, hiçbir şey kapatılmadı)_" if DRY_RUN else ""),
+        f"- Kapatılan (video/fotoğraflar silinmiş): **{len(closed)}**" + (" _(deneme modu, hiçbir şey kapatılmadı)_" if DRY_RUN else ""),
         f"- Ağ hatası yüzünden atlanan: **{unknown}**",
     ]
     for d in closed:
