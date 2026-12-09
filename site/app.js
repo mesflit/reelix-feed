@@ -267,11 +267,7 @@ function reelSection(r) {
     if (video.duration) video.currentTime = ((e.clientX - rect.left) / rect.width) * video.duration;
   } }, bar);
   video.addEventListener("timeupdate", () => { if (video.duration) bar.style.width = (video.currentTime / video.duration) * 100 + "%"; });
-  video.addEventListener("loadedmetadata", () => {
-    const sec = video.closest(".reel");
-    const va = video.videoWidth / video.videoHeight, sa = sec.clientWidth / sec.clientHeight;
-    video.classList.toggle("fill", 1 - Math.min(va, sa) / Math.max(va, sa) <= 0.2);
-  });
+  // Videolar kırpılmadan tamamen gösterilir (object-fit: contain)
   video.addEventListener("error", () => {
     if (!video.getAttribute("src")) return;
     center.replaceChildren(h("div", { class: "notice" }, h("div", { class: "card" }, icon("videocam_off"), h("p", {}, t("removed")))));
