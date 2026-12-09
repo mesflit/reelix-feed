@@ -1,7 +1,9 @@
 name: Web sitesi ve herkese açık akış
 
-# Herkese açık feed.json'u üretir ve web sürümüyle birlikte GitHub Pages'te yayınlar.
-# Reaksiyonlar (beğeniler) olay tetiklemediği için ayrıca 20 dakikada bir yenilenir.
+# Dağıtık gönderileri (herkesin kendi reels-media deposu + eski Reels kategorisi) toplayıp
+# parçalı akış dizinini üretir ve web sürümüyle birlikte GitHub Pages'te yayınlar.
+# Kullanıcı depolarındaki olaylar buraya gelmediği için 20 dakikada bir çalışır.
+# Daha yüksek API sınırı için isteğe bağlı INDEXER_TOKEN sırrı (salt okunur kişisel anahtar) eklenebilir.
 on:
   discussion:
     types: [created, edited, deleted, closed, reopened, category_changed, transferred]
@@ -30,12 +32,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: feed.json üret
+      - name: Dizini üret
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INDEXER_TOKEN: ${{ secrets.INDEXER_TOKEN }}
           REELS_CATEGORY: Reels
-          FEED_OUT: site/feed.json
-        run: python3 .github/scripts/build_feed.py
+          SITE_DIR: site
+        run: python3 .github/scripts/build_index.py
 
       - uses: actions/configure-pages@v5
         with:

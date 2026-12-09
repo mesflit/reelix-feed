@@ -1,4 +1,4 @@
-/* Reelix web — giriş gerektirmeden izleme. Veri: feed.json (GitHub Action üretir). */
+/* Reelix web — giriş gerektirmeden izleme. Veri: parçalı dizin (manifest.json + s/*.json, GitHub Action üretir). */
 "use strict";
 
 // ---------------------------------------------------------------- Diller
@@ -162,16 +162,46 @@ function richText(text) {
 }
 
 // ---------------------------------------------------------------- Veri
-const state = { reels: [], byNumber: new Map(), users: {}, muted: true, loaded: false };
+const state = { reels: [], byKey: new Map(), byId: new Map(), users: {}, muted: true, loaded: false };
+
+// Gönderi anahtarı: eski ortak depodakiler numarasıyla, kullanıcı depolarındakiler "sahip~numara"
+const LEGACY_REPO = "/mesflit/reelix-feed/";
+const isLegacy = (r) => !r.url || r.url.includes(LEGACY_REPO);
+const keyOf = (r) => (isLegacy(r) ? String(r.number) : `${r.author}~${r.number}`);
+const shareHash = (r) => (isLegacy(r) ? `#/r/${r.number}` : `#/p/${encodeURIComponent(r.author)}/${r.number}`);
+
+async function getJson(path, opts) {
+  const res = await fetch(path, opts);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
 
 async function load() {
-  const res = await fetch("feed.json?v=" + Math.floor(Date.now() / 60000), { cache: "no-cache" });
-  if (!res.ok) throw new Error("HTTP " + res.status);
-  const data = await res.json();
-  state.reels = (data.reels || []).map(parseReel)
-    .filter((r) => (r.video || r.photos.length) && !(r.body || "").includes("<!-- reelix:deleted -->"));
-  state.byNumber = new Map(state.reels.map((r) => [r.number, r]));
-  state.users = data.users || {};
+  let reels = [], users = {}, blocked = { users: [], posts: [] };
+  try {
+    // Küçük manifest her seferinde doğrulanır; parçalar içerik özetli olduğu için tarayıcı önbelleğinde kalır
+    const m = await getJson("manifest.json", { cache: "no-cache" });
+    blocked = m.blocked || blocked;
+    const files = [m.recent, ...(m.days || []).slice(0, 3).map((d) => d.f)].filter(Boolean);
+    const shards = await Promise.all(files.map((f) => getJson(f).catch(() => ({ reels: [] }))));
+    shards.forEach((sh) => reels.push(...(sh.reels || [])));
+    if (m.users) users = (await getJson(m.users).catch(() => ({}))).users || {};
+  } catch (_) {
+    const data = await getJson("feed.json?v=" + Math.floor(Date.now() / 60000), { cache: "no-cache" });
+    reels = data.reels || [];
+    users = data.users || {};
+  }
+  const bu = new Set((blocked.users || []).map((u) => u.toLowerCase()));
+  const bp = new Set(blocked.posts || []);
+  const seen = new Set();
+  state.reels = reels.map(parseReel)
+    .filter((r) => !seen.has(r.id) && seen.add(r.id))
+    .filter((r) => (r.video || r.photos.length) && !(r.body || "").includes("<!-- reelix:deleted -->"))
+    .filter((r) => !bu.has(r.author.toLowerCase()) && !bp.has(r.id) && !bp.has(r.url))
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  state.byKey = new Map(state.reels.map((r) => [keyOf(r), r]));
+  state.byId = new Map(state.reels.map((r) => [r.id, r]));
+  state.users = users;
   state.loaded = true;
 }
 
@@ -216,7 +246,7 @@ function teardown() {
   view.replaceChildren();
 }
 
-function renderFeed(list, startNumber, opts = {}) {
+function renderFeed(list, startKey, opts = {}) {
   teardown();
   setTopbar("feed", opts.tab);
   if (!list.length) {
@@ -235,7 +265,7 @@ function renderFeed(list, startNumber, opts = {}) {
   }, { threshold: [0.6] });
   sections.forEach((s) => observer.observe(s));
 
-  const start = Math.max(0, list.findIndex((r) => r.number === startNumber));
+  const start = Math.max(0, list.findIndex((r) => keyOf(r) === startKey));
   requestAnimationFrame(() => { sections[start].scrollIntoView({ behavior: "instant" }); activate(sections[start]); });
 }
 
@@ -253,8 +283,8 @@ function activate(section) {
   // sonrakini önceden yükle
   const next = section.nextElementSibling;
   if (next) { const nv = next.querySelector("video"); if (nv && !nv.src) { nv.preload = "metadata"; nv.src = nv.dataset.src; } }
-  const r = state.byNumber.get(Number(section.dataset.number));
-  if (r && location.hash.startsWith("#/r/")) { history.replaceState(null, "", "#/r/" + r.number); updateAppButton(); }
+  const r = state.byKey.get(section.dataset.key);
+  if (r && /^#\/(r|p)\//.test(location.hash)) { history.replaceState(null, "", shareHash(r)); updateAppButton(); }
 }
 
 function updateMuteIcons() {
@@ -312,7 +342,7 @@ function reelSection(r) {
     : null;
 
   const share = async () => {
-    const url = location.origin + location.pathname + "#/r/" + r.number;
+    const url = location.origin + location.pathname + shareHash(r);
     try {
       if (navigator.share) await navigator.share({ title: "Reelix", text: "@" + r.author, url });
       else { await navigator.clipboard.writeText(url); snack(t("linkCopied")); }
@@ -331,13 +361,13 @@ function reelShell(r, media, progress) {
     ? h("button", { class: "more", onclick: () => { const o = captionEl.classList.toggle("open"); moreBtn.textContent = o ? t("less") : t("more"); } }, t("more"))
     : null;
   const share = async () => {
-    const url = location.origin + location.pathname + "#/r/" + r.number;
+    const url = location.origin + location.pathname + shareHash(r);
     try {
       if (navigator.share) await navigator.share({ title: "Reelix", text: "@" + r.author, url });
       else { await navigator.clipboard.writeText(url); snack(t("linkCopied")); }
     } catch (_) {}
   };
-  return h("section", { class: "reel", "data-number": r.number },
+  return h("section", { class: "reel", "data-key": keyOf(r) },
     media,
     h("div", { class: "info" },
       h("a", { class: "author", href: "#/u/" + encodeURIComponent(r.author) },
@@ -414,7 +444,7 @@ function loadCollections(login) {
         if (!d) return { items: [], collections: [], pinned: [] };
         const items = (d.items || []).map((x) => {
           // Akışta varsa güncel halini kullan
-          const live = state.byNumber.get(x.n);
+          const live = state.byId.get(x.id);
           if (live) return live;
           return parseReel({ id: x.id, number: x.n, title: x.ti || "", body: "", url: x.u, author: x.a, avatarUrl: x.av,
             createdAt: x.t, likes: x.lk || 0, comments: x.cm || 0, views: x.vw || 0, recentComments: [] });
@@ -422,7 +452,7 @@ function loadCollections(login) {
         // Yedek: anlık görüntüden kapak ve metin
         (d.items || []).forEach((x, i) => {
           const r = items[i];
-          if (!state.byNumber.get(x.n)) Object.assign(r, { thumb: x.th || (x.p || [])[0] || null, video: x.v || null, photos: x.p || [], caption: x.c || x.ti || "" });
+          if (!state.byId.get(x.id)) Object.assign(r, { thumb: x.th || (x.p || [])[0] || null, video: x.v || null, photos: x.p || [], caption: x.c || x.ti || "" });
         });
         return { items, collections: d.collections || [], pinned: d.pinned || [] };
       }));
@@ -485,11 +515,11 @@ function renderProfile(login, tab = "reels") {
     if (!mySection.isConnected) return;
     if (tab === "reels") {
       const list = profileReels(login, d.pinned);
-      body.replaceChildren(list.length ? tiles(list, (r) => `#/u/${encodeURIComponent(login)}/${r.number}`, d.pinned) : h("p", { class: "empty" }, t("noReels")));
+      body.replaceChildren(list.length ? tiles(list, (r) => `#/u/${encodeURIComponent(login)}/${encodeURIComponent(keyOf(r))}`, d.pinned) : h("p", { class: "empty" }, t("noReels")));
       return;
     }
     if (!d.items.length) { body.replaceChildren(h("p", { class: "empty" }, t("noSaved"))); return; }
-    const link = (r) => (state.byNumber.has(r.number) ? `#/r/${r.number}` : r.url);
+    const link = (r) => (state.byId.has(r.id) ? shareHash(r) : r.url);
     const byId = new Map(d.items.map((r) => [r.id, r]));
     const groups = [{ name: t("allSaved"), items: d.items },
       ...d.collections.map((c) => ({ name: c.name, items: (c.items || []).map((id) => byId.get(id)).filter(Boolean) }))];
@@ -510,7 +540,7 @@ function renderProfile(login, tab = "reels") {
 function renderTag(tag) {
   const list = state.reels.filter((r) => r.tags.includes(tag.toLowerCase()));
   page(h("h2", { class: "section-title" }, "#" + tag + " · " + fmtNum(list.length)),
-    list.length ? tiles(list, (r) => `#/t/${encodeURIComponent(tag)}/${r.number}`) : h("p", { class: "empty" }, t("noResults")));
+    list.length ? tiles(list, (r) => `#/t/${encodeURIComponent(tag)}/${encodeURIComponent(keyOf(r))}`) : h("p", { class: "empty" }, t("noResults")));
 }
 
 function renderSearch(q) {
@@ -526,7 +556,7 @@ function renderSearch(q) {
       h("img", { src: state.users[a]?.avatarUrl, alt: "", loading: "lazy" }),
       h("div", {}, a, state.users[a]?.name ? h("small", {}, state.users[a].name) : null))),
     h("h2", { class: "section-title" }, t("reels")),
-    reels.length ? tiles(reels, (r) => `#/r/${r.number}`) : h("p", { class: "empty" }, t("noResults")));
+    reels.length ? tiles(reels, (r) => shareHash(r)) : h("p", { class: "empty" }, t("noResults")));
 }
 
 // ---------------------------------------------------------------- Uygulamada aç
@@ -561,22 +591,29 @@ async function route() {
   const latest = state.reels;
   switch (parts[0]) {
     case "latest": return renderFeed(latest, null, { tab: "latest" });
-    case "r": {
-      const n = Number(parts[1]);
+    case "r":
+    case "p": {
+      // #/r/12 (eski ortak depo) veya #/p/kullanici/5 (kullanıcının kendi deposu)
+      const key = parts[0] === "r" ? String(Number(parts[1])) : `${parts[1]}~${Number(parts[2])}`;
       // Paylaşılan reel önce gelsin, ardından "Senin için" akışı
-      const target = state.byNumber.get(n);
+      const target = state.byKey.get(key);
+      if (!target && parts[0] === "p" && parts[1]) {
+        // Dizinde yok (çok eski veya çok yeni): GitHub'daki asıl sayfaya yönlendir
+        location.replace(`https://github.com/${encodeURIComponent(parts[1])}/reels-media/discussions/${Number(parts[2])}`);
+        return;
+      }
       const list = target ? [target, ...forYou().filter((r) => r !== target)] : forYou();
-      return renderFeed(list, n, { tab: target ? null : "foryou" });
+      return renderFeed(list, key, { tab: target ? null : "foryou" });
     }
     case "u":
       if (parts[2] === "saved") return renderProfile(parts[1] || "", "saved");
       if (parts[2]) {
         const d = await loadCollections(parts[1]);
-        return renderFeed(profileReels(parts[1], d.pinned), Number(parts[2]), { back: true });
+        return renderFeed(profileReels(parts[1], d.pinned), parts[2], { back: true });
       }
       return renderProfile(parts[1] || "");
     case "t":
-      if (parts[2]) return renderFeed(state.reels.filter((r) => r.tags.includes(parts[1].toLowerCase())), Number(parts[2]), { back: true });
+      if (parts[2]) return renderFeed(state.reels.filter((r) => r.tags.includes(parts[1].toLowerCase())), parts[2], { back: true });
       return renderTag(parts[1] || "");
     case "s": return renderSearch(parts.slice(1).join("/"));
     default: return renderFeed(forYou(), null, { tab: "foryou" });

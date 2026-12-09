@@ -1,0 +1,49 @@
+name: Moderasyon
+
+# Şikâyet issue'larına moderatörlerin yazdığı /hide /block /unblock /dismiss komutları
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: moderation
+  cancel-in-progress: false
+
+jobs:
+  moderate:
+    if: startsWith(github.event.issue.title, '[report]') && startsWith(github.event.comment.body, '/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: mod
+        run: python3 .github/scripts/moderate.py
+
+      - name: Engelleme listesini kaydet
+        if: steps.mod.outputs.changed == 'true'
+        run: |
+          git config user.name "reelix-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add moderation/blocked.json
+          git diff --cached --quiet || git commit -m "Moderasyon: ${{ github.event.issue.html_url }}"
+          git push
+
+      - name: Yanıtla ve kapat
+        if: steps.mod.outputs.reply != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPLY: ${{ steps.mod.outputs.reply }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} -R ${{ github.repository }} --body "$REPLY"
+          gh issue close ${{ github.event.issue.number }} -R ${{ github.repository }}
+
+      - name: Dizini yenile
+        if: steps.mod.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml -R ${{ github.repository }}
