@@ -21,3 +21,11 @@ Elle çalıştırmak için: **Actions → Silinmiş videoları temizle → Run w
 2. Siteyi ve `feed.json`'u **GitHub Pages**'te yayınlıyor: https://mesflit.github.io/reelix-feed/
 
 Yayın her yeni reel ve yorumda, ayrıca beğeni sayıları güncel kalsın diye 20 dakikada bir tekrarlanıyor. Reelix uygulaması giriş yapılmamışken bu dosyayı okuyor.
+
+## Lisans
+
+Copyright (C) 2026 Mesflit
+
+Bu program özgür yazılımdır: Free Software Foundation'ın yayımladığı **GNU Genel Kamu Lisansı sürüm 3** (veya isteğe bağlı olarak daha sonraki bir sürüm) koşulları altında yeniden dağıtabilir ve/veya değiştirebilirsiniz. Tam metin için [LICENSE](LICENSE) dosyasına bakın.
+
+Kısaca: kodu kullanabilir, değiştirebilir ve dağıtabilirsiniz, ama bu kodu kullanan her uygulama da GPL-3.0 ile açık kaynak olarak yayımlanmalıdır.
