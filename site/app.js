@@ -3,63 +3,63 @@
 
 // ---------------------------------------------------------------- Diller
 const I18N = {
-  en: { readMore: "Read more", showLess: "Show less", openInApp: "Open in app", forYou: "For You", latest: "Latest", search: "Search", language: "Language", getApp: "Get the app",
+  en: { saved: "Saved", allSaved: "All saved", noSaved: "Nothing saved yet.", views: "views", viewReplies: "View replies", hideReplies: "Hide replies", pinned: "Pinned", readMore: "Read more", showLess: "Show less", openInApp: "Open in app", forYou: "For You", latest: "Latest", search: "Search", language: "Language", getApp: "Get the app",
     searchHint: "Search reels, #tags, @users", commentOnGithub: "Comment on GitHub", comments: "comments",
     likeOnGithub: "Like on GitHub (sign-in required)", share: "Share", linkCopied: "Link copied",
     more: "more", less: "less", reels: "Reels", followers: "Followers", following: "Following", likes: "Likes",
     followOnGithub: "Follow on GitHub", noReels: "No reels yet.", noResults: "No results", accounts: "Accounts",
     trending: "Trending hashtags", popular: "Popular", noComments: "No comments yet.", loadError: "Couldn't load the feed. Check your connection and try again.",
     retry: "Try again", removed: "This video was removed", playError: "Couldn't play the video", back: "Back", sound: "Sound", system: "System default" },
-  tr: { readMore: "Devamını oku", showLess: "Daha az göster", openInApp: "Uygulamada aç", forYou: "Senin için", latest: "Yeni", search: "Ara", language: "Dil", getApp: "Uygulamayı indir",
+  tr: { saved: "Kaydedilenler", allSaved: "Tüm kaydedilenler", noSaved: "Henüz kaydedilen yok.", views: "görüntülenme", viewReplies: "Yanıtları gör", hideReplies: "Yanıtları gizle", pinned: "Sabitlendi", readMore: "Devamını oku", showLess: "Daha az göster", openInApp: "Uygulamada aç", forYou: "Senin için", latest: "Yeni", search: "Ara", language: "Dil", getApp: "Uygulamayı indir",
     searchHint: "Reel, #etiket, @kullanıcı ara", commentOnGithub: "GitHub'da yorum yap", comments: "yorum",
     likeOnGithub: "GitHub'da beğen (giriş gerekir)", share: "Paylaş", linkCopied: "Link kopyalandı",
     more: "devamı", less: "daha az", reels: "Reel", followers: "Takipçi", following: "Takip", likes: "Beğeni",
     followOnGithub: "GitHub'da takip et", noReels: "Henüz reel yok.", noResults: "Sonuç yok", accounts: "Hesaplar",
     trending: "Gündemdeki etiketler", popular: "Popüler", noComments: "Henüz yorum yok.", loadError: "Akış yüklenemedi. Bağlantını kontrol edip tekrar dene.",
     retry: "Tekrar dene", removed: "Bu video kaldırılmış", playError: "Video oynatılamadı", back: "Geri", sound: "Ses", system: "Sistem dili" },
-  es: { readMore: "Leer más", showLess: "Mostrar menos", openInApp: "Abrir en la app", forYou: "Para ti", latest: "Recientes", search: "Buscar", language: "Idioma", getApp: "Descargar la app",
+  es: { saved: "Guardados", allSaved: "Todo lo guardado", noSaved: "Aún no hay nada guardado.", views: "visualizaciones", viewReplies: "Ver respuestas", hideReplies: "Ocultar respuestas", pinned: "Fijado", readMore: "Leer más", showLess: "Mostrar menos", openInApp: "Abrir en la app", forYou: "Para ti", latest: "Recientes", search: "Buscar", language: "Idioma", getApp: "Descargar la app",
     searchHint: "Buscar reels, #etiquetas, @usuarios", commentOnGithub: "Comentar en GitHub", comments: "comentarios",
     likeOnGithub: "Me gusta en GitHub (requiere iniciar sesión)", share: "Compartir", linkCopied: "Enlace copiado",
     more: "más", less: "menos", reels: "Reels", followers: "Seguidores", following: "Siguiendo", likes: "Me gusta",
     followOnGithub: "Seguir en GitHub", noReels: "Aún no hay reels.", noResults: "Sin resultados", accounts: "Cuentas",
     trending: "Hashtags en tendencia", popular: "Populares", noComments: "Aún no hay comentarios.", loadError: "No se pudo cargar el feed. Revisa tu conexión e inténtalo de nuevo.",
     retry: "Reintentar", removed: "Este video fue eliminado", playError: "No se pudo reproducir el video", back: "Atrás", sound: "Sonido", system: "Predeterminado del sistema" },
-  pt: { readMore: "Ler mais", showLess: "Mostrar menos", openInApp: "Abrir no app", forYou: "Para você", latest: "Recentes", search: "Buscar", language: "Idioma", getApp: "Baixar o app",
+  pt: { saved: "Salvos", allSaved: "Todos os salvos", noSaved: "Nada salvo ainda.", views: "visualizações", viewReplies: "Ver respostas", hideReplies: "Ocultar respostas", pinned: "Fixado", readMore: "Ler mais", showLess: "Mostrar menos", openInApp: "Abrir no app", forYou: "Para você", latest: "Recentes", search: "Buscar", language: "Idioma", getApp: "Baixar o app",
     searchHint: "Buscar reels, #tags, @usuários", commentOnGithub: "Comentar no GitHub", comments: "comentários",
     likeOnGithub: "Curtir no GitHub (requer login)", share: "Compartilhar", linkCopied: "Link copiado",
     more: "mais", less: "menos", reels: "Reels", followers: "Seguidores", following: "Seguindo", likes: "Curtidas",
     followOnGithub: "Seguir no GitHub", noReels: "Ainda não há reels.", noResults: "Nenhum resultado", accounts: "Contas",
     trending: "Hashtags em alta", popular: "Populares", noComments: "Ainda não há comentários.", loadError: "Não foi possível carregar o feed. Verifique sua conexão e tente novamente.",
     retry: "Tentar novamente", removed: "Este vídeo foi removido", playError: "Não foi possível reproduzir o vídeo", back: "Voltar", sound: "Som", system: "Padrão do sistema" },
-  fr: { readMore: "Lire la suite", showLess: "Afficher moins", openInApp: "Ouvrir dans l’app", forYou: "Pour vous", latest: "Récents", search: "Rechercher", language: "Langue", getApp: "Télécharger l’app",
+  fr: { saved: "Enregistrés", allSaved: "Tous les enregistrés", noSaved: "Rien d’enregistré pour l’instant.", views: "vues", viewReplies: "Voir les réponses", hideReplies: "Masquer les réponses", pinned: "Épinglé", readMore: "Lire la suite", showLess: "Afficher moins", openInApp: "Ouvrir dans l’app", forYou: "Pour vous", latest: "Récents", search: "Rechercher", language: "Langue", getApp: "Télécharger l’app",
     searchHint: "Rechercher des reels, #tags, @utilisateurs", commentOnGithub: "Commenter sur GitHub", comments: "commentaires",
     likeOnGithub: "Aimer sur GitHub (connexion requise)", share: "Partager", linkCopied: "Lien copié",
     more: "plus", less: "moins", reels: "Reels", followers: "Abonnés", following: "Abonnements", likes: "J’aime",
     followOnGithub: "Suivre sur GitHub", noReels: "Aucun reel pour l’instant.", noResults: "Aucun résultat", accounts: "Comptes",
     trending: "Hashtags tendance", popular: "Populaires", noComments: "Aucun commentaire pour l’instant.", loadError: "Impossible de charger le fil. Vérifiez votre connexion et réessayez.",
     retry: "Réessayer", removed: "Cette vidéo a été supprimée", playError: "Impossible de lire la vidéo", back: "Retour", sound: "Son", system: "Langue du système" },
-  de: { readMore: "Weiterlesen", showLess: "Weniger anzeigen", openInApp: "In der App öffnen", forYou: "Für dich", latest: "Neu", search: "Suchen", language: "Sprache", getApp: "App holen",
+  de: { saved: "Gespeichert", allSaved: "Alle gespeicherten", noSaved: "Noch nichts gespeichert.", views: "Aufrufe", viewReplies: "Antworten ansehen", hideReplies: "Antworten ausblenden", pinned: "Angeheftet", readMore: "Weiterlesen", showLess: "Weniger anzeigen", openInApp: "In der App öffnen", forYou: "Für dich", latest: "Neu", search: "Suchen", language: "Sprache", getApp: "App holen",
     searchHint: "Reels, #Tags, @Nutzer suchen", commentOnGithub: "Auf GitHub kommentieren", comments: "Kommentare",
     likeOnGithub: "Auf GitHub liken (Anmeldung nötig)", share: "Teilen", linkCopied: "Link kopiert",
     more: "mehr", less: "weniger", reels: "Reels", followers: "Follower", following: "Folge ich", likes: "Likes",
     followOnGithub: "Auf GitHub folgen", noReels: "Noch keine Reels.", noResults: "Keine Ergebnisse", accounts: "Konten",
     trending: "Angesagte Hashtags", popular: "Beliebt", noComments: "Noch keine Kommentare.", loadError: "Feed konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
     retry: "Erneut versuchen", removed: "Dieses Video wurde entfernt", playError: "Video konnte nicht abgespielt werden", back: "Zurück", sound: "Ton", system: "Systemstandard" },
-  it: { readMore: "Leggi tutto", showLess: "Mostra meno", openInApp: "Apri nell’app", forYou: "Per te", latest: "Recenti", search: "Cerca", language: "Lingua", getApp: "Scarica l’app",
+  it: { saved: "Salvati", allSaved: "Tutti i salvati", noSaved: "Ancora nulla di salvato.", views: "visualizzazioni", viewReplies: "Vedi risposte", hideReplies: "Nascondi risposte", pinned: "Fissato", readMore: "Leggi tutto", showLess: "Mostra meno", openInApp: "Apri nell’app", forYou: "Per te", latest: "Recenti", search: "Cerca", language: "Lingua", getApp: "Scarica l’app",
     searchHint: "Cerca reel, #tag, @utenti", commentOnGithub: "Commenta su GitHub", comments: "commenti",
     likeOnGithub: "Mi piace su GitHub (accesso richiesto)", share: "Condividi", linkCopied: "Link copiato",
     more: "altro", less: "meno", reels: "Reel", followers: "Follower", following: "Seguiti", likes: "Mi piace",
     followOnGithub: "Segui su GitHub", noReels: "Ancora nessun reel.", noResults: "Nessun risultato", accounts: "Account",
     trending: "Hashtag di tendenza", popular: "Popolari", noComments: "Ancora nessun commento.", loadError: "Impossibile caricare il feed. Controlla la connessione e riprova.",
     retry: "Riprova", removed: "Questo video è stato rimosso", playError: "Impossibile riprodurre il video", back: "Indietro", sound: "Audio", system: "Predefinita di sistema" },
-  ru: { readMore: "Читать далее", showLess: "Свернуть", openInApp: "Открыть в приложении", forYou: "Для вас", latest: "Новое", search: "Поиск", language: "Язык", getApp: "Скачать приложение",
+  ru: { saved: "Сохранённое", allSaved: "Всё сохранённое", noSaved: "Пока ничего не сохранено.", views: "просмотров", viewReplies: "Показать ответы", hideReplies: "Скрыть ответы", pinned: "Закреплено", readMore: "Читать далее", showLess: "Свернуть", openInApp: "Открыть в приложении", forYou: "Для вас", latest: "Новое", search: "Поиск", language: "Язык", getApp: "Скачать приложение",
     searchHint: "Поиск рилсов, #тегов, @пользователей", commentOnGithub: "Комментировать на GitHub", comments: "комментариев",
     likeOnGithub: "Лайк на GitHub (нужен вход)", share: "Поделиться", linkCopied: "Ссылка скопирована",
     more: "ещё", less: "свернуть", reels: "Рилсы", followers: "Подписчики", following: "Подписки", likes: "Лайки",
     followOnGithub: "Подписаться на GitHub", noReels: "Рилсов пока нет.", noResults: "Ничего не найдено", accounts: "Аккаунты",
     trending: "Популярные хэштеги", popular: "Популярное", noComments: "Комментариев пока нет.", loadError: "Не удалось загрузить ленту. Проверьте подключение и попробуйте ещё раз.",
     retry: "Повторить", removed: "Это видео удалено", playError: "Не удалось воспроизвести видео", back: "Назад", sound: "Звук", system: "Как в системе" },
-  id: { readMore: "Baca selengkapnya", showLess: "Tampilkan lebih sedikit", openInApp: "Buka di aplikasi", forYou: "Untuk Anda", latest: "Terbaru", search: "Cari", language: "Bahasa", getApp: "Unduh aplikasi",
+  id: { saved: "Tersimpan", allSaved: "Semua tersimpan", noSaved: "Belum ada yang disimpan.", views: "tayangan", viewReplies: "Lihat balasan", hideReplies: "Sembunyikan balasan", pinned: "Disematkan", readMore: "Baca selengkapnya", showLess: "Tampilkan lebih sedikit", openInApp: "Buka di aplikasi", forYou: "Untuk Anda", latest: "Terbaru", search: "Cari", language: "Bahasa", getApp: "Unduh aplikasi",
     searchHint: "Cari reel, #tagar, @pengguna", commentOnGithub: "Komentar di GitHub", comments: "komentar",
     likeOnGithub: "Suka di GitHub (perlu masuk)", share: "Bagikan", linkCopied: "Tautan disalin",
     more: "selengkapnya", less: "lebih sedikit", reels: "Reel", followers: "Pengikut", following: "Mengikuti", likes: "Suka",
@@ -341,7 +341,7 @@ function reelShell(r, media, progress) {
     media,
     h("div", { class: "info" },
       h("a", { class: "author", href: "#/u/" + encodeURIComponent(r.author) },
-        h("img", { src: r.avatarUrl, alt: "", loading: "lazy" }), "@" + r.author, h("time", {}, "· " + ago(r.createdAt))),
+        h("img", { src: r.avatarUrl, alt: "", loading: "lazy" }), "@" + r.author, h("time", {}, "· " + ago(r.createdAt) + (r.views > 0 ? " · " + fmtNum(r.views) + " " + t("views") : ""))),
       captionEl, moreBtn),
     h("div", { class: "side" },
       h("a", { class: "act", href: r.url, target: "_blank", rel: "noopener", title: t("likeOnGithub") }, icon("favorite"), fmtNum(r.likes)),
@@ -382,22 +382,71 @@ function openComments(r) {
   const sheet = document.getElementById("commentsSheet");
   document.getElementById("commentsTitle").textContent = fmtNum(r.comments) + " " + t("comments");
   const list = document.getElementById("commentsList");
-  list.replaceChildren(...(r.recentComments.length ? r.recentComments.map((c) =>
-    h("div", { class: "comment" },
-      h("img", { src: c.avatarUrl, alt: "", loading: "lazy" }),
-      h("div", {},
-        h("a", { class: "who", href: "#/u/" + encodeURIComponent(c.author), onclick: () => (sheet.hidden = true) }, "@" + c.author + " · " + ago(c.createdAt)),
-        commentBody(c.body)))) : [h("p", { class: "empty" }, t("noComments"))]));
+  const one = (c, reply) => h("div", { class: "comment" + (reply ? " reply" : "") },
+    h("img", { src: c.avatarUrl, alt: "", loading: "lazy" }),
+    h("div", {},
+      h("a", { class: "who", href: "#/u/" + encodeURIComponent(c.author), onclick: () => (sheet.hidden = true) }, "@" + c.author + " · " + ago(c.createdAt)),
+      commentBody(c.body)));
+  const thread = (c) => {
+    const replies = c.replies || [];
+    if (!replies.length) return one(c, false);
+    const box = h("div", { class: "replies", hidden: true }, replies.map((x) => one(x, true)));
+    const btn = h("button", { class: "read-more replies-toggle", onclick: () => {
+      box.hidden = !box.hidden;
+      btn.textContent = box.hidden ? `${t("viewReplies")} (${replies.length})` : t("hideReplies");
+    } }, `${t("viewReplies")} (${replies.length})`);
+    return h("div", { class: "thread" }, one(c, false), box, btn);
+  };
+  list.replaceChildren(...(r.recentComments.length ? r.recentComments.map(thread) : [h("p", { class: "empty" }, t("noComments"))]));
   document.getElementById("commentOnGithub").href = r.url + "#discussion-comment-form";
   sheet.hidden = false;
 }
 
+// ---------------------------------------------------------------- Kaydedilenler / sabitlenenler
+// Uygulama bunları herkese açık olarak {login}/reels-media/collections.json'a yazar.
+const collectionsCache = new Map();
+function loadCollections(login) {
+  const key = login.toLowerCase();
+  if (!collectionsCache.has(key)) {
+    collectionsCache.set(key, fetch(`https://raw.githubusercontent.com/${encodeURIComponent(login)}/reels-media/HEAD/collections.json`)
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((d) => {
+        if (!d) return { items: [], collections: [], pinned: [] };
+        const items = (d.items || []).map((x) => {
+          // Akışta varsa güncel halini kullan
+          const live = state.byNumber.get(x.n);
+          if (live) return live;
+          return parseReel({ id: x.id, number: x.n, title: x.ti || "", body: "", url: x.u, author: x.a, avatarUrl: x.av,
+            createdAt: x.t, likes: x.lk || 0, comments: x.cm || 0, views: x.vw || 0, recentComments: [] });
+        });
+        // Yedek: anlık görüntüden kapak ve metin
+        (d.items || []).forEach((x, i) => {
+          const r = items[i];
+          if (!state.byNumber.get(x.n)) Object.assign(r, { thumb: x.th || (x.p || [])[0] || null, video: x.v || null, photos: x.p || [], caption: x.c || x.ti || "" });
+        });
+        return { items, collections: d.collections || [], pinned: d.pinned || [] };
+      }));
+  }
+  return collectionsCache.get(key);
+}
+
+/** Profil reelleri: sabitlenenler en üstte. */
+function profileReels(login, pinned = []) {
+  const mine = state.reels.filter((r) => r.author.toLowerCase() === login.toLowerCase());
+  const top = pinned.map((id) => mine.find((r) => r.id === id)).filter(Boolean);
+  return [...top, ...mine.filter((r) => !top.includes(r))];
+}
+
 // ---------------------------------------------------------------- Sayfalar
-function tiles(list, link) {
+function tiles(list, link, pinned = []) {
   return h("div", { class: "grid" }, list.map((r) =>
     h("a", { class: "tile", href: link(r) },
       r.thumb ? h("img", { src: r.thumb, alt: "", loading: "lazy" }) : h("div", { class: "txt" }, r.caption.slice(0, 80)),
-      h("div", { class: "likes" }, icon("favorite", true), fmtNum(r.likes)))));
+      pinned.includes(r.id) ? h("span", { class: "pin ms fill", title: t("pinned") }, "push_pin") : null,
+      r.photos.length > 1 ? h("span", { class: "multi ms fill" }, "collections") : null,
+      r.views > 0
+        ? h("div", { class: "likes" }, icon("play_arrow", true), fmtNum(r.views))
+        : h("div", { class: "likes" }, icon("favorite", true), fmtNum(r.likes)))));
 }
 
 function page(...children) {
@@ -408,10 +457,11 @@ function page(...children) {
     h("div", { class: "page-inner" }, children)));
 }
 
-function renderProfile(login) {
+function renderProfile(login, tab = "reels") {
   const mine = state.reels.filter((r) => r.author.toLowerCase() === login.toLowerCase());
   const u = state.users[mine[0]?.author || login] || {};
   const likes = mine.reduce((s, r) => s + r.likes, 0);
+  const body = h("div");
   page(
     h("div", { class: "profile-head" },
       h("img", { src: u.avatarUrl || mine[0]?.avatarUrl || `https://github.com/${encodeURIComponent(login)}.png`, alt: "" }),
@@ -424,7 +474,37 @@ function renderProfile(login) {
       u.bio ? h("div", { class: "bio" }, richText(u.bio)) : null,
       h("a", { class: "filled-btn", href: `https://github.com/${encodeURIComponent(login)}`, target: "_blank", rel: "noopener" },
         icon("person_add"), t("followOnGithub"))),
-    mine.length ? tiles(mine, (r) => `#/u/${encodeURIComponent(login)}/${r.number}`) : h("p", { class: "empty" }, t("noReels")));
+    h("div", { class: "ptabs" },
+      h("a", { class: tab === "reels" ? "active" : "", href: "#/u/" + encodeURIComponent(login) }, icon("grid_on"), t("reels")),
+      h("a", { class: tab === "saved" ? "active" : "", href: "#/u/" + encodeURIComponent(login) + "/saved" }, icon("bookmark"), t("saved"))),
+    body);
+  const loading = h("div", { class: "spinner" });
+  body.replaceChildren(loading);
+  const mySection = view.querySelector(".page-inner");
+  loadCollections(login).then((d) => {
+    if (!mySection.isConnected) return;
+    if (tab === "reels") {
+      const list = profileReels(login, d.pinned);
+      body.replaceChildren(list.length ? tiles(list, (r) => `#/u/${encodeURIComponent(login)}/${r.number}`, d.pinned) : h("p", { class: "empty" }, t("noReels")));
+      return;
+    }
+    if (!d.items.length) { body.replaceChildren(h("p", { class: "empty" }, t("noSaved"))); return; }
+    const link = (r) => (state.byNumber.has(r.number) ? `#/r/${r.number}` : r.url);
+    const byId = new Map(d.items.map((r) => [r.id, r]));
+    const groups = [{ name: t("allSaved"), items: d.items },
+      ...d.collections.map((c) => ({ name: c.name, items: (c.items || []).map((id) => byId.get(id)).filter(Boolean) }))];
+    let current = 0;
+    const chips = h("div", { class: "chips" });
+    const grid = h("div");
+    const show = (i) => {
+      current = i;
+      chips.replaceChildren(...groups.map((g, j) => h("button", { class: "chip" + (j === current ? " active" : ""), onclick: () => show(j) },
+        g.name + " · " + g.items.length)));
+      grid.replaceChildren(groups[i].items.length ? tiles(groups[i].items, link) : h("p", { class: "empty" }, t("noSaved")));
+    };
+    show(0);
+    body.replaceChildren(chips, grid);
+  });
 }
 
 function renderTag(tag) {
@@ -489,9 +569,10 @@ async function route() {
       return renderFeed(list, n, { tab: target ? null : "foryou" });
     }
     case "u":
+      if (parts[2] === "saved") return renderProfile(parts[1] || "", "saved");
       if (parts[2]) {
-        const list = state.reels.filter((r) => r.author.toLowerCase() === parts[1].toLowerCase());
-        return renderFeed(list, Number(parts[2]), { back: true });
+        const d = await loadCollections(parts[1]);
+        return renderFeed(profileReels(parts[1], d.pinned), Number(parts[2]), { back: true });
       }
       return renderProfile(parts[1] || "");
     case "t":

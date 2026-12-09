@@ -10,6 +10,7 @@ JSON'a yazar. Reelix uygulaması (giriş yapılmamışken) ve web sürümü bu d
 """
 import json
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -21,6 +22,14 @@ CATEGORY = os.environ.get("REELS_CATEGORY", "Reels")
 OUT = os.environ.get("FEED_OUT", "site/feed.json")
 MAX_REELS = int(os.environ.get("MAX_REELS", "1000"))
 COMMENTS_PER_REEL = 30
+REPLIES_PER_COMMENT = 10
+
+# Uygulamadaki ReelFormat ile aynı kurallar
+MARKER = re.compile(r"<!--\s*reel:(\S+?)\s*-->")
+PHOTO = re.compile(r"<!--\s*photo:(\S+?)\s*-->")
+ATTACH = re.compile(r"https://github\.com/user-attachments/assets/[0-9a-fA-F-]+")
+DIRECT = re.compile(r"https?://[^\s)\"'<>]+?\.(?:mp4|webm|mov|m4v)(?:\?[^\s)\"'<>]*)?", re.I)
+MEDIA_URL = re.compile(r"https://github\.com/([^/]+)/reels-media/releases/download/")
 
 
 def gql(query, variables=None, attempt=0):
@@ -56,7 +65,7 @@ def category_id():
 
 
 REEL_QUERY = """
-query($o:String!,$n:String!,$c:ID!,$a:String,$k:Int!){ repository(owner:$o,name:$n){
+query($o:String!,$n:String!,$c:ID!,$a:String,$k:Int!,$r:Int!){ repository(owner:$o,name:$n){
   discussions(first:50, after:$a, categoryId:$c, orderBy:{field:CREATED_AT, direction:DESC}){
     pageInfo{ hasNextPage endCursor }
     nodes{
@@ -64,7 +73,10 @@ query($o:String!,$n:String!,$c:ID!,$a:String,$k:Int!){ repository(owner:$o,name:
       author{ login avatarUrl }
       comments(last:$k){ totalCount nodes{
         id body createdAt author{ login avatarUrl }
-        reactionGroups{ content reactors{ totalCount } } } }
+        reactionGroups{ content reactors{ totalCount } }
+        replies(first:$r){ totalCount nodes{
+          id body createdAt author{ login avatarUrl }
+          reactionGroups{ content reactors{ totalCount } } } } } }
       reactionGroups{ content reactors{ totalCount } }
     } } } }
 """
@@ -77,11 +89,69 @@ def hearts(node):
     return 0
 
 
+def comment(c):
+    return {
+        "id": c["id"],
+        "body": c["body"],
+        "createdAt": c["createdAt"],
+        "author": (c["author"] or {}).get("login", "ghost"),
+        "avatarUrl": (c["author"] or {}).get("avatarUrl"),
+        "likes": hearts(c),
+    }
+
+
+def rest(path):
+    req = urllib.request.Request(
+        "https://api.github.com" + path,
+        headers={"Authorization": f"Bearer {TOKEN}", "Accept": "application/vnd.github+json", "User-Agent": "reelix-feed"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)
+    except Exception as e:
+        print(f"! {path}: {e}")
+        return None
+
+
+def media_url(body):
+    m = MARKER.search(body) or ATTACH.search(body) or DIRECT.search(body)
+    if m:
+        return m.group(1) if m.re is MARKER else m.group(0)
+    p = PHOTO.search(body)
+    return p.group(1) if p else None
+
+
+def add_views(reels_list):
+    """İzlenme ≈ videonun (fotoğraf gönderisinde ilk fotoğrafın) indirme sayısı.
+    GitHub her release dosyasının kaç kez indirildiğini sayıyor."""
+    counts = {}
+    owners = set()
+    for r in reels_list:
+        u = media_url(r["body"] or "")
+        m = MEDIA_URL.match(u or "")
+        if m:
+            owners.add(m.group(1))
+    for owner in sorted(owners):
+        page = 1
+        while page <= 10:
+            rels = rest(f"/repos/{owner}/reels-media/releases?per_page=100&page={page}")
+            if not rels:
+                break
+            for rel in rels:
+                for a in rel.get("assets", []):
+                    counts[a["browser_download_url"]] = a.get("download_count", 0)
+            if len(rels) < 100:
+                break
+            page += 1
+    for r in reels_list:
+        r["views"] = counts.get(media_url(r["body"] or ""), 0)
+
+
 def reels():
     cat = category_id()
     after, out = None, []
     while len(out) < MAX_REELS:
-        d = gql(REEL_QUERY, {"o": OWNER, "n": NAME, "c": cat, "a": after, "k": COMMENTS_PER_REEL})
+        d = gql(REEL_QUERY, {"o": OWNER, "n": NAME, "c": cat, "a": after, "k": COMMENTS_PER_REEL, "r": REPLIES_PER_COMMENT})
         conn = d["repository"]["discussions"]
         for n in conn["nodes"]:
             if n["closed"] or "<!-- reelix:deleted -->" in (n["body"] or ""):
@@ -99,14 +169,7 @@ def reels():
                 "likes": hearts(n),
                 "comments": n["comments"]["totalCount"],
                 "recentComments": [
-                    {
-                        "id": c["id"],
-                        "body": c["body"],
-                        "createdAt": c["createdAt"],
-                        "author": (c["author"] or {}).get("login", "ghost"),
-                        "avatarUrl": (c["author"] or {}).get("avatarUrl"),
-                        "likes": hearts(c),
-                    }
+                    dict(comment(c), replies=[comment(x) for x in (c.get("replies") or {}).get("nodes", [])])
                     for c in n["comments"]["nodes"]
                 ],
             })
@@ -147,6 +210,7 @@ def users(logins):
 
 def main():
     rs = reels()
+    add_views(rs)
     feed = {
         "version": 1,
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

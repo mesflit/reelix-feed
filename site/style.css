@@ -193,3 +193,20 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .reel .dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.45); }
 .reel .dots span.on { background: #fff; width: 7px; height: 7px; }
 .reel .counter { position: absolute; top: 76px; right: 12px; padding: 4px 10px; border-radius: 12px; background: rgba(0,0,0,.45); font-size: 12px; font-weight: 600; }
+
+/* Profil sekmeleri, koleksiyon çipleri, sabitleme, yanıtlar */
+.ptabs { display: flex; border-bottom: 1px solid var(--surface-3); margin: 16px 0 2px; }
+.ptabs a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; opacity: .6; font-weight: 500; border-bottom: 2px solid transparent; }
+.ptabs a.active { opacity: 1; border-color: currentColor; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px; }
+.chip { flex: none; border: 1px solid var(--surface-3); background: none; color: inherit; border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.chip.active { background: var(--surface-3); }
+.tile .pin, .tile .multi { position: absolute; top: 6px; font-size: 18px; color: #fff; text-shadow: 0 1px 3px #000a; }
+.tile .pin { left: 6px; } .tile .multi { right: 6px; }
+.spinner { width: 28px; height: 28px; margin: 32px auto; border: 3px solid var(--surface-3); border-top-color: currentColor; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.thread { display: flex; flex-direction: column; gap: 10px; }
+.replies { display: flex; flex-direction: column; gap: 10px; padding-left: 44px; }
+.replies[hidden] { display: none; }
+.comment.reply img:first-child { width: 26px; height: 26px; }
+.replies-toggle { align-self: flex-start; margin-left: 44px; }
