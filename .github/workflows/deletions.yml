@@ -1,0 +1,32 @@
+name: Silinmek istenen gönderileri sil
+
+# Uygulamada "Sil" denince gönderi işaretlenir (düzenlenir/kapatılır); bu iş onu GitHub'dan siler.
+on:
+  discussion:
+    types: [edited, closed]
+  schedule:
+    - cron: "41 */6 * * *" # kaçan olay olursa diye 6 saatte bir
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/deletions.yml", ".github/scripts/delete_requested.py"]
+
+permissions:
+  contents: read
+  discussions: write
+
+concurrency:
+  group: deletions
+  cancel-in-progress: false
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: İşaretli gönderileri sil
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REELS_CATEGORY: Reels
+        run: python3 .github/scripts/delete_requested.py

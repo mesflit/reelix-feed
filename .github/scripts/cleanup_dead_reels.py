@@ -136,6 +136,8 @@ def main():
     checked, closed, unknown = 0, [], 0
     for d in open_reels(cat):
         body = d["body"] or ""
+        if "<!-- reelix:deleted -->" in body:
+            continue  # sahibi silmiş, silme botu halledecek
         author = (d["author"] or {}).get("login", "ghost")
         video = extract_video(body)
         photos = PHOTO.findall(body)

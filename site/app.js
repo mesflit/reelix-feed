@@ -168,7 +168,8 @@ async function load() {
   const res = await fetch("feed.json?v=" + Math.floor(Date.now() / 60000), { cache: "no-cache" });
   if (!res.ok) throw new Error("HTTP " + res.status);
   const data = await res.json();
-  state.reels = (data.reels || []).map(parseReel).filter((r) => r.video || r.photos.length);
+  state.reels = (data.reels || []).map(parseReel)
+    .filter((r) => (r.video || r.photos.length) && !(r.body || "").includes("<!-- reelix:deleted -->"));
   state.byNumber = new Map(state.reels.map((r) => [r.number, r]));
   state.users = data.users || {};
   state.loaded = true;

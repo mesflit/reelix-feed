@@ -29,3 +29,12 @@ Copyright (C) 2026 Mesflit
 Bu program özgür yazılımdır: Free Software Foundation'ın yayımladığı **GNU Genel Kamu Lisansı sürüm 3** (veya isteğe bağlı olarak daha sonraki bir sürüm) koşulları altında yeniden dağıtabilir ve/veya değiştirebilirsiniz. Tam metin için [LICENSE](LICENSE) dosyasına bakın.
 
 Kısaca: kodu kullanabilir, değiştirebilir ve dağıtabilirsiniz, ama bu kodu kullanan her uygulama da GPL-3.0 ile açık kaynak olarak yayımlanmalıdır.
+
+## Gönderi silme
+
+GitHub'da normal kullanıcılar Discussion silemiyor, sadece düzenleyebiliyor. Bu yüzden Reelix'te "Sil" denince:
+
+1. Uygulama gönderinin video/fotoğraflarını kullanıcının kendi `reels-media` deposundan siler ve gönderinin içeriğini `<!-- reelix:deleted -->` işaretiyle değiştirir. Gönderi akıştan hemen kaybolur.
+2. `.github/workflows/deletions.yml` işaretli gönderileri GitHub'dan tamamen siler. Sadece işareti **gönderinin sahibi** koyduysa silinir.
+
+Yorumları sahipleri doğrudan silebilir. Repo sahibi gönderileri doğrudan silebilir.

@@ -84,8 +84,8 @@ def reels():
         d = gql(REEL_QUERY, {"o": OWNER, "n": NAME, "c": cat, "a": after, "k": COMMENTS_PER_REEL})
         conn = d["repository"]["discussions"]
         for n in conn["nodes"]:
-            if n["closed"]:
-                continue  # temizlik botunun kapattıkları (video silinmiş)
+            if n["closed"] or "<!-- reelix:deleted -->" in (n["body"] or ""):
+                continue  # kapatılmış (dosya silinmiş) veya sahibi silmiş  # temizlik botunun kapattıkları (video silinmiş)
             author = n["author"] or {"login": "ghost", "avatarUrl": None}
             out.append({
                 "id": n["id"],
