@@ -184,3 +184,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .comment .body.clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .read-more { color: var(--primary); font-size: 13px; font-weight: 600; padding: 2px 0; }
 .comment img.cimg { width: auto; height: auto; flex: none; display: block; margin-top: 6px; max-width: 75%; max-height: 260px; border-radius: 12px; background: var(--surface-3); }
+
+/* Fotoğraf gönderileri: yana kaydırma, sayaç ve noktalar */
+.reel .photos { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.reel .photos::-webkit-scrollbar { display: none; }
+.reel .photos img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: center; background: #000; }
+.reel .dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 5px; pointer-events: none; }
+.reel .dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.45); }
+.reel .dots span.on { background: #fff; width: 7px; height: 7px; }
+.reel .counter { position: absolute; top: 76px; right: 12px; padding: 4px 10px; border-radius: 12px; background: rgba(0,0,0,.45); font-size: 12px; font-weight: 600; }

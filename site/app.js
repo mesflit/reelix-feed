@@ -129,20 +129,22 @@ function snack(text) {
 // Uygulamadaki ReelFormat ile aynı kurallar
 const MARKER = /<!--\s*reel:(\S+?)\s*-->/;
 const THUMB = /<!--\s*thumb:(\S+?)\s*-->/;
+const PHOTO = /<!--\s*photo:(\S+?)\s*-->/g;
 const ATTACH = /https:\/\/github\.com\/user-attachments\/assets\/[0-9a-fA-F-]+/;
 const DIRECT = /https?:\/\/[^\s)"'<>]+?\.(?:mp4|webm|mov|m4v)(?:\?[^\s)"'<>]*)?/i;
 const TOKEN = /(?<![\p{L}\p{N}_])([#@])([\p{L}\p{N}_-]{1,40})/gu;
 function parseReel(r) {
   const body = r.body || "";
   const video = (body.match(MARKER) || [])[1] || (body.match(ATTACH) || [])[0] || (body.match(DIRECT) || [])[0] || null;
-  const thumb = (body.match(THUMB) || [])[1] || null;
+  const photos = [...body.matchAll(PHOTO)].map((m) => m[1]);
+  const thumb = (body.match(THUMB) || [])[1] || photos[0] || null;
   const caption = body
-    .replace(new RegExp(MARKER, "g"), "").replace(new RegExp(THUMB, "g"), "")
+    .replace(new RegExp(MARKER, "g"), "").replace(new RegExp(THUMB, "g"), "").replace(PHOTO, "")
     .replace(/!\[[^\]]*]\([^)]*\)/g, "").replace(new RegExp(ATTACH, "g"), "").replace(new RegExp(DIRECT, "gi"), "")
     .replace(/<video[^>]*>[\s\S]*?<\/video>|<[^>]+>/g, "").replace(/\[[^\]]*]\(\s*\)/g, "").replace(/🎬/g, "")
     .split("\n").map((l) => l.trim()).filter(Boolean).join("\n").trim() || r.title;
   const tags = [...caption.matchAll(TOKEN)].filter((m) => m[1] === "#").map((m) => m[2].toLowerCase());
-  return { ...r, video, thumb, caption, tags };
+  return { ...r, video, thumb, photos, caption, tags };
 }
 
 /** #etiket ve @kullanıcı linkli metin (güvenli: sadece metin düğümleri). */
@@ -166,7 +168,7 @@ async function load() {
   const res = await fetch("feed.json?v=" + Math.floor(Date.now() / 60000), { cache: "no-cache" });
   if (!res.ok) throw new Error("HTTP " + res.status);
   const data = await res.json();
-  state.reels = (data.reels || []).map(parseReel).filter((r) => r.video);
+  state.reels = (data.reels || []).map(parseReel).filter((r) => r.video || r.photos.length);
   state.byNumber = new Map(state.reels.map((r) => [r.number, r]));
   state.users = data.users || {};
   state.loaded = true;
@@ -238,13 +240,15 @@ function renderFeed(list, startNumber, opts = {}) {
 
 function activate(section) {
   if (current === section) return;
-  if (current) { const v = current.querySelector("video"); v.pause(); }
+  if (current) current.querySelector("video")?.pause();
   current = section;
   const v = section.querySelector("video");
-  if (!v.src) v.src = v.dataset.src;
-  v.muted = state.muted;
-  v.currentTime = 0;
-  v.play().catch(() => { v.muted = true; state.muted = true; updateMuteIcons(); v.play().catch(() => {}); });
+  if (v) {
+    if (!v.src) v.src = v.dataset.src;
+    v.muted = state.muted;
+    v.currentTime = 0;
+    v.play().catch(() => { v.muted = true; state.muted = true; updateMuteIcons(); v.play().catch(() => {}); });
+  }
   // sonrakini önceden yükle
   const next = section.nextElementSibling;
   if (next) { const nv = next.querySelector("video"); if (nv && !nv.src) { nv.preload = "metadata"; nv.src = nv.dataset.src; } }
@@ -257,7 +261,20 @@ function updateMuteIcons() {
   document.querySelectorAll(".reel video").forEach((v) => (v.muted = state.muted));
 }
 
+function photoSection(r) {
+  const strip = h("div", { class: "photos" }, r.photos.map((src) => h("img", { src, alt: "", loading: "lazy" })));
+  const dots = r.photos.length > 1 ? h("div", { class: "dots" }, r.photos.map((_, i) => h("span", { class: i ? "" : "on" }))) : null;
+  const counter = r.photos.length > 1 ? h("div", { class: "counter" }, "1/" + r.photos.length) : null;
+  strip.addEventListener("scroll", () => {
+    const i = Math.round(strip.scrollLeft / strip.clientWidth);
+    dots?.querySelectorAll("span").forEach((d, j) => d.classList.toggle("on", j === i));
+    if (counter) counter.textContent = `${i + 1}/${r.photos.length}`;
+  }, { passive: true });
+  return [strip, dots, counter];
+}
+
 function reelSection(r) {
+  if (!r.video) return reelShell(r, photoSection(r), null);
   const video = h("video", { "data-src": r.video, poster: r.thumb, playsinline: true, loop: true, preload: "none" });
   video.muted = true;
   const center = h("div", { class: "center-icon" });
@@ -301,10 +318,26 @@ function reelSection(r) {
     } catch (_) {}
   };
 
-  return h("section", { class: "reel", "data-number": r.number },
-    video, tap, center,
+  return reelShell(r, [video, tap, center,
     h("button", { class: "mute", title: t("sound"), onclick: () => { state.muted = !state.muted; updateMuteIcons(); } },
-      icon(state.muted ? "volume_off" : "volume_up")),
+      icon(state.muted ? "volume_off" : "volume_up"))], progress);
+}
+
+/** Video veya fotoğraf gönderisinin ortak bilgi ve eylem katmanı. */
+function reelShell(r, media, progress) {
+  const captionEl = h("div", { class: "caption" }, richText(r.caption));
+  const moreBtn = r.caption.length > 90 || (r.caption.match(/\n/g) || []).length >= 2
+    ? h("button", { class: "more", onclick: () => { const o = captionEl.classList.toggle("open"); moreBtn.textContent = o ? t("less") : t("more"); } }, t("more"))
+    : null;
+  const share = async () => {
+    const url = location.origin + location.pathname + "#/r/" + r.number;
+    try {
+      if (navigator.share) await navigator.share({ title: "Reelix", text: "@" + r.author, url });
+      else { await navigator.clipboard.writeText(url); snack(t("linkCopied")); }
+    } catch (_) {}
+  };
+  return h("section", { class: "reel", "data-number": r.number },
+    media,
     h("div", { class: "info" },
       h("a", { class: "author", href: "#/u/" + encodeURIComponent(r.author) },
         h("img", { src: r.avatarUrl, alt: "", loading: "lazy" }), "@" + r.author, h("time", {}, "· " + ago(r.createdAt))),
@@ -504,7 +537,7 @@ function setup() {
     if (!feed || !current) return;
     if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); current.nextElementSibling?.scrollIntoView({ behavior: "smooth" }); }
     if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); current.previousElementSibling?.scrollIntoView({ behavior: "smooth" }); }
-    if (e.key === " ") { e.preventDefault(); current.querySelector(".tap").click(); }
+    if (e.key === " ") { e.preventDefault(); current.querySelector(".tap")?.click(); }
     if (e.key === "m") { state.muted = !state.muted; updateMuteIcons(); }
   });
 
