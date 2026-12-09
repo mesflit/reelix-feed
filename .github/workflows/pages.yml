@@ -17,7 +17,7 @@ on:
 
 permissions:
   contents: read
-  discussions: read
+  discussions: write
   pages: write
   id-token: write
 
@@ -27,12 +27,17 @@ concurrency:
 
 jobs:
   build:
+    # Ping yorumlarının silinmesi yeniden çalıştırmasın
+    if: ${{ !(github.event_name == 'discussion_comment' && startsWith(github.event.discussion.title, 'Reelix ping') && github.event.action != 'created') }}
     runs-on: ubuntu-latest
+    outputs:
+      ping_comments: ${{ steps.index.outputs.ping_comments }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
       - name: Dizini üret
+        id: index
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           INDEXER_TOKEN: ${{ secrets.INDEXER_TOKEN }}
@@ -57,3 +62,17 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  # İşlenen ping yorumları yayından sonra silinir, tartışma temiz kalır
+  cleanup-ping:
+    needs: [build, deploy]
+    if: ${{ needs.build.outputs.ping_comments != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IDS: ${{ needs.build.outputs.ping_comments }}
+        run: |
+          for id in $IDS; do
+            gh api graphql -f query='mutation($id:ID!){ deleteDiscussionComment(input:{id:$id}){ comment{ id } } }' -f id="$id" >/dev/null || true
+          done

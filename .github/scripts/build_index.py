@@ -33,6 +33,7 @@ CATEGORY = os.environ.get("REELS_CATEGORY", "Reels")
 SITE = os.environ.get("SITE_DIR", "site")
 SITE_URL = os.environ.get("SITE_URL", f"https://{OWNER}.github.io/{NAME}/")
 TOPIC = "reelix-media"
+PING_TITLE = "Reelix ping"
 MEDIA_REPO = "reels-media"
 
 REPOS_PER_RUN = int(os.environ.get("REPOS_PER_RUN", "200"))
@@ -239,7 +240,7 @@ def fetch_repos(owners):
         for j, o in enumerate(chunk):
             repo = d.get(f"r{j}")
             if repo is None:
-                result[o] = []  # depo silinmiş / Discussions kapalı
+                result[o] = None  # depo silinmiş
                 continue
             result[o] = [to_entry(n, f"{o}/{MEDIA_REPO}") for n in repo["discussions"]["nodes"] if is_post(n, o)]
     return result
@@ -282,6 +283,47 @@ def fetch_users(logins):
                     "at": NOW.strftime(ISO),
                 }
     return out
+
+
+def ping_queue(ping_id):
+    """
+    Uygulama paylaşımdan sonra "Reelix ping" tartışmasına yorum atar; bu hem dizinleyiciyi hemen
+    tetikler hem de kimin deposunun öncelikli okunacağını söyler. Bekleyen tüm pingler okunur
+    (aynı anda gelen çalışmalar birbirini iptal etse bile kimse atlanmaz).
+    Dönüş: (tartışma id, [ping atanlar], [yorum id'leri])
+    """
+    if ping_id:
+        try:
+            d = gql("""query($id:ID!){ node(id:$id){ ... on Discussion { id comments(first:100){ nodes{ id author{ login } } } } } }""",
+                    {"id": ping_id})
+            n = d.get("node")
+            if n:
+                cs = n["comments"]["nodes"]
+                return n["id"], [c["author"]["login"] for c in cs if c.get("author")], [c["id"] for c in cs]
+        except RuntimeError as e:
+            print(f"! ping tartışması: {e}")
+    # Yoksa oluştur (General kategorisinde)
+    d = gql("""query($o:String!,$n:String!){ repository(owner:$o,name:$n){ id
+               discussionCategories(first:50){ nodes{ id slug } }
+               discussions(first:100, orderBy:{field:CREATED_AT, direction:ASC}){ nodes{ id title } } } }""",
+            {"o": OWNER, "n": NAME})
+    repo = d["repository"]
+    found = next((x for x in repo["discussions"]["nodes"] if x["title"].startswith(PING_TITLE)), None)
+    if found:
+        return ping_queue(found["id"]) if not ping_id else (found["id"], [], [])
+    cats = repo["discussionCategories"]["nodes"]
+    cat = next((c["id"] for c in cats if c["slug"] == "general"), cats[0]["id"] if cats else None)
+    if not cat:
+        return None, [], []
+    try:
+        d = gql("""mutation($r:ID!,$c:ID!,$t:String!,$b:String!){ createDiscussion(input:{repositoryId:$r, categoryId:$c, title:$t, body:$b}){ discussion{ id } } }""",
+                {"r": repo["id"], "c": cat, "t": PING_TITLE,
+                 "b": "Reelix uygulaması bir gönderi paylaşınca buraya kısa bir yorum bırakır; dizin hemen güncellenir ve yorum silinir.\n\n"
+                      "The Reelix app leaves a short comment here after publishing a post so the index updates right away; the comment is then removed."})
+        return d["createDiscussion"]["discussion"]["id"], [], []
+    except RuntimeError as e:
+        print(f"! ping tartışması oluşturulamadı: {e}")
+        return None, [], []
 
 
 def load_blocked():
@@ -327,12 +369,23 @@ def main():
         posts[p["id"]] = p
 
     # 2) kullanıcı depoları: hiç okunmamışlar, sonra en uzun süredir okunmayanlar
-    owners = discover()
+    ping_id, pingers, ping_comments = ping_queue(state.get("ping"))
+    pingers = list(dict.fromkeys(p for p in pingers if re.match(r"^[A-Za-z0-9-]{1,39}$", p)))
+    # Arama yeni etiketlenen depoları geç görebilir; bilinenler ve ping atanlar da dahil edilir
+    found = discover()
+    owners = list(dict.fromkeys(found + list(repos.keys()) + pingers))
     for o in owners:
         repos.setdefault(o, "")
-    order = sorted(owners, key=lambda o: repos.get(o, ""))[:REPOS_PER_RUN]
+    order = sorted(owners, key=lambda o: repos.get(o, ""))
+    first = {p.lower() for p in pingers}
+    order = pingers + [o for o in order if o.lower() not in first]
+    order = order[:REPOS_PER_RUN]
     fetched = fetch_repos(order)
+    gone = set()
     for o, entries in fetched.items():
+        if entries is None:
+            gone.add(o.lower())
+            continue
         repos[o] = NOW.strftime(ISO)
         repo = f"{o}/{MEDIA_REPO}".lower()
         ids = {e["id"] for e in entries}
@@ -344,12 +397,11 @@ def main():
         for e in entries:
             e["views"] = posts.get(e["id"], {}).get("views", 0)
             posts[e["id"]] = e
-    # Konusu kaldırılan depolar (uygulamayı bırakanlar)
-    gone = {o.lower() for o in repos} - {o.lower() for o in owners}
-    if owners:  # arama başarısızsa kimseyi silme
-        for pid in [k for k, v in posts.items() if (v.get("repo") or "").split("/")[0].lower() in gone]:
-            del posts[pid]
-        repos = {o: t for o, t in repos.items() if o.lower() not in gone}
+    # Silinen depolar
+    for pid in [k for k, v in posts.items() if (v.get("repo") or "").split("/")[0].lower() in gone
+                and (v.get("repo") or "").lower() != f"{OWNER}/{NAME}".lower()]:
+        del posts[pid]
+    repos = {o: t for o, t in repos.items() if o.lower() not in gone}
 
     # 3) izlenme ve ölü medya (sırayla)
     media_owners = {}
@@ -402,6 +454,8 @@ def main():
     ]
     manifest["users"] = write_shard({"reels": [], "users": shown_users})
     manifest["blocked"] = blocked
+    if ping_id:
+        manifest["ping"] = ping_id
 
     with open(os.path.join(SITE, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, separators=(",", ":"))
@@ -413,10 +467,14 @@ def main():
         json.dump(legacy_feed, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(SITE, "state.json.gz"), "wb") as f:
         f.write(gzip.compress(json.dumps(
-            {"posts": posts, "repos": repos, "views": views_at, "users": users}, separators=(",", ":")).encode()))
+            {"posts": posts, "repos": repos, "views": views_at, "users": users, "ping": ping_id}, separators=(",", ":")).encode()))
+    # İşlenen ping yorumları yayından sonra silinir (pages.yml → cleanup-ping)
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write("ping_comments=" + " ".join(ping_comments) + "\n")
 
     print(f"{len(shown)} gönderi ({len(legacy)} eski depoda), {len(owners)} kullanıcı deposu "
-          f"({len(fetched)} okundu), {len(manifest['days'])} gün parçası, {len(langs)} dil, {points_used} GraphQL isteği")
+          f"({len(fetched)} okundu, {len(pingers)} ping), {len(manifest['days'])} gün parçası, {len(langs)} dil, {points_used} GraphQL isteği")
 
 
 if __name__ == "__main__":
