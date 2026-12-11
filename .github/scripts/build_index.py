@@ -51,6 +51,8 @@ LEGACY_FEED_N = 500
 MARKER = re.compile(r"<!--\s*reel:(\S+?)\s*-->")
 PHOTO = re.compile(r"<!--\s*photo:(\S+?)\s*-->")
 LANG = re.compile(r"<!--\s*lang:([a-z]{2,3})\s*-->")
+POLL = re.compile(r"<!--\s*poll:(.+?)\s*-->")
+POLL_REACTIONS = ("THUMBS_UP", "LAUGH", "HOORAY", "ROCKET")
 ATTACH = re.compile(r"https://github\.com/user-attachments/assets/[0-9a-fA-F-]+")
 DIRECT = re.compile(r"https?://[^\s)\"'<>]+?\.(?:mp4|webm|mov|m4v)(?:\?[^\s)\"'<>]*)?", re.I)
 MEDIA_URL = re.compile(r"https://github\.com/([^/]+)/reels-media/releases/download/")
@@ -145,11 +147,22 @@ def media_url(body):
     return p.group(1) if p else None
 
 
+def poll_votes(node, body):
+    if not POLL.search(body):
+        return None
+    out = {}
+    for g in node.get("reactionGroups") or []:
+        c = g.get("content")
+        if c in POLL_REACTIONS:
+            out[c] = g["reactors"]["totalCount"]
+    return out
+
+
 def to_entry(n, repo):
     body = n.get("body") or ""
     author = n.get("author") or {"login": "ghost", "avatarUrl": None}
     lang = LANG.search(body)
-    return {
+    entry = {
         "id": n["id"], "number": n["number"], "title": n["title"], "body": body,
         "createdAt": n["createdAt"], "url": n["url"], "repo": repo,
         "author": author["login"], "avatarUrl": author["avatarUrl"],
@@ -160,6 +173,10 @@ def to_entry(n, repo):
             for c in n["comments"]["nodes"]
         ],
     }
+    pv = poll_votes(n, body)
+    if pv is not None:
+        entry["pollVotes"] = pv
+    return entry
 
 
 def is_post(n, owner):

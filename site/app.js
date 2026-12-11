@@ -9,14 +9,18 @@ const I18N = {
     more: "more", less: "less", reels: "Reels", followers: "Followers", following: "Following", likes: "Likes",
     followOnGithub: "Follow on GitHub", noReels: "No reels yet.", noResults: "No results", accounts: "Accounts",
     trending: "Trending hashtags", popular: "Popular", noComments: "No comments yet.", loadError: "Couldn't load the feed. Check your connection and try again.",
-    retry: "Try again", removed: "This video was removed", playError: "Couldn't play the video", back: "Back", sound: "Sound", system: "System default" },
+    retry: "Try again", removed: "This video was removed", playError: "Couldn't play the video", back: "Back", sound: "Sound", system: "System default",
+    originalAudio: "Original audio", audioPage: "Audio", audios: "Audio", reposts: "Reposts", noReposts: "No reposts yet.",
+    duetWith: "Duet with", votes: "votes", voteOnGithub: "Vote in the app or on GitHub", original: "Original", cleanMode: "Clean display", exitCleanMode: "Exit clean display" },
   tr: { saved: "Kaydedilenler", allSaved: "Tüm kaydedilenler", noSaved: "Henüz kaydedilen yok.", views: "görüntülenme", viewReplies: "Yanıtları gör", hideReplies: "Yanıtları gizle", pinned: "Sabitlendi", readMore: "Devamını oku", showLess: "Daha az göster", openInApp: "Uygulamada aç", forYou: "Senin için", latest: "Yeni", search: "Ara", language: "Dil", getApp: "Uygulamayı indir",
     searchHint: "Reel, #etiket, @kullanıcı ara", commentOnGithub: "GitHub'da yorum yap", comments: "yorum",
     likeOnGithub: "GitHub'da beğen (giriş gerekir)", share: "Paylaş", linkCopied: "Link kopyalandı",
     more: "devamı", less: "daha az", reels: "Reel", followers: "Takipçi", following: "Takip", likes: "Beğeni",
     followOnGithub: "GitHub'da takip et", noReels: "Henüz reel yok.", noResults: "Sonuç yok", accounts: "Hesaplar",
     trending: "Gündemdeki etiketler", popular: "Popüler", noComments: "Henüz yorum yok.", loadError: "Akış yüklenemedi. Bağlantını kontrol edip tekrar dene.",
-    retry: "Tekrar dene", removed: "Bu video kaldırılmış", playError: "Video oynatılamadı", back: "Geri", sound: "Ses", system: "Sistem dili" },
+    retry: "Tekrar dene", removed: "Bu video kaldırılmış", playError: "Video oynatılamadı", back: "Geri", sound: "Ses", system: "Sistem dili",
+    originalAudio: "Orijinal ses", audioPage: "Ses", audios: "Sesler", reposts: "Repostlar", noReposts: "Henüz yeniden paylaşım yok.",
+    duetWith: "Düet:", votes: "oy", voteOnGithub: "Uygulamada veya GitHub'da oy ver", original: "Orijinal", cleanMode: "Temiz görünüm", exitCleanMode: "Temiz moddan çık" },
   es: { saved: "Guardados", allSaved: "Todo lo guardado", noSaved: "Aún no hay nada guardado.", views: "visualizaciones", viewReplies: "Ver respuestas", hideReplies: "Ocultar respuestas", pinned: "Fijado", readMore: "Leer más", showLess: "Mostrar menos", openInApp: "Abrir en la app", forYou: "Para ti", latest: "Recientes", search: "Buscar", language: "Idioma", getApp: "Descargar la app",
     searchHint: "Buscar reels, #etiquetas, @usuarios", commentOnGithub: "Comentar en GitHub", comments: "comentarios",
     likeOnGithub: "Me gusta en GitHub (requiere iniciar sesión)", share: "Compartir", linkCopied: "Enlace copiado",
@@ -130,6 +134,13 @@ function snack(text) {
 const MARKER = /<!--\s*reel:(\S+?)\s*-->/;
 const THUMB = /<!--\s*thumb:(\S+?)\s*-->/;
 const PHOTO = /<!--\s*photo:(\S+?)\s*-->/g;
+const AUDIO = /<!--\s*audio:(\S+?)\s*-->/;
+const AUDIO_AUTHOR = /<!--\s*audio-author:([^\s>]+?)\s*-->/;
+const AUDIO_TITLE = /<!--\s*audio-title:(.+?)\s*-->/;
+const AUDIO_START = /<!--\s*audio-start:(\d+)\s*-->/;
+const POLL = /<!--\s*poll:(.+?)\s*-->/;
+const REMIX = /<!--\s*remix:([^\s>]+?)\s*-->/;
+const POLL_REACTIONS = ["THUMBS_UP", "LAUGH", "HOORAY", "ROCKET"];
 const ATTACH = /https:\/\/github\.com\/user-attachments\/assets\/[0-9a-fA-F-]+/;
 const DIRECT = /https?:\/\/[^\s)"'<>]+?\.(?:mp4|webm|mov|m4v)(?:\?[^\s)"'<>]*)?/i;
 const TOKEN = /(?<![\p{L}\p{N}_])([#@])([\p{L}\p{N}_-]{1,40})/gu;
@@ -138,14 +149,49 @@ function parseReel(r) {
   const video = (body.match(MARKER) || [])[1] || (body.match(ATTACH) || [])[0] || (body.match(DIRECT) || [])[0] || null;
   const photos = [...body.matchAll(PHOTO)].map((m) => m[1]);
   const thumb = (body.match(THUMB) || [])[1] || photos[0] || null;
+  const rawAudio = (body.match(AUDIO) || [])[1] || null;
+  const audioAuthor = (body.match(AUDIO_AUTHOR) || [])[1] || null;
+  const audioTitle = ((body.match(AUDIO_TITLE) || [])[1] || "").trim() || null;
+  const audioStartMs = Number((body.match(AUDIO_START) || [])[1] || 0) || 0;
+  let audio = null;
+  if (rawAudio && rawAudio !== "none") {
+    const isOriginal = !audioAuthor && !!video;
+    const owner = audioAuthor || r.author;
+    audio = { url: rawAudio, author: owner, title: audioTitle, startMs: audioStartMs, cover: isOriginal ? (r.avatarUrl || thumb) : `https://github.com/${encodeURIComponent(owner)}.png`, isOriginal };
+  } else if (!rawAudio && video) {
+    audio = { url: video, author: r.author, title: null, startMs: 0, cover: r.avatarUrl || thumb, isOriginal: true };
+  }
+  let poll = null;
+  const pollRaw = (body.match(POLL) || [])[1];
+  if (pollRaw) {
+    const parts = pollRaw.split("|").map((s) => s.trim()).filter(Boolean);
+    if (parts.length >= 3) {
+      const votes = r.pollVotes || {};
+      poll = { question: parts[0], options: parts.slice(1, 5).map((text, i) => ({ text, votes: votes[POLL_REACTIONS[i]] || 0 })) };
+    }
+  }
+  let remix = null;
+  const remixRaw = (body.match(REMIX) || [])[1];
+  if (remixRaw) {
+    const hash = remixRaw.lastIndexOf("#");
+    const num = hash > 0 ? Number(remixRaw.slice(hash + 1)) : 0;
+    const left = hash > 0 ? remixRaw.slice(0, hash) : "";
+    if (num > 0 && left) {
+      const slash = left.indexOf("/");
+      remix = slash > 0 ? { author: left.slice(0, slash), repo: left, number: num } : { author: left, repo: null, number: num };
+    }
+  }
   const caption = body
     .replace(new RegExp(MARKER, "g"), "").replace(new RegExp(THUMB, "g"), "").replace(PHOTO, "")
+    .replace(new RegExp(AUDIO, "g"), "").replace(new RegExp(AUDIO_AUTHOR, "g"), "").replace(new RegExp(AUDIO_TITLE, "g"), "").replace(new RegExp(AUDIO_START, "g"), "")
+    .replace(new RegExp(POLL, "g"), "").replace(new RegExp(REMIX, "g"), "")
     .replace(/!\[[^\]]*]\([^)]*\)/g, "").replace(new RegExp(ATTACH, "g"), "").replace(new RegExp(DIRECT, "gi"), "")
     .replace(/<video[^>]*>[\s\S]*?<\/video>|<[^>]+>/g, "").replace(/\[[^\]]*]\(\s*\)/g, "").replace(/🎬/g, "")
     .split("\n").map((l) => l.trim()).filter(Boolean).join("\n").trim() || r.title;
   const tags = [...caption.matchAll(TOKEN)].filter((m) => m[1] === "#").map((m) => m[2].toLowerCase());
-  return { ...r, video, thumb, photos, caption, tags };
+  return { ...r, video, thumb, photos, audio, poll, remix, caption, tags };
 }
+const audioLabel = (a) => a.title || `${t("originalAudio")} · @${a.author}`;
 
 /** #etiket ve @kullanıcı linkli metin (güvenli: sadece metin düğümleri). */
 function richText(text) {
@@ -162,7 +208,7 @@ function richText(text) {
 }
 
 // ---------------------------------------------------------------- Veri
-const state = { reels: [], byKey: new Map(), byId: new Map(), users: {}, muted: true, loaded: false };
+const state = { reels: [], byKey: new Map(), byId: new Map(), users: {}, muted: true, clean: false, loaded: false };
 
 // Gönderi anahtarı: eski ortak depodakiler numarasıyla, kullanıcı depolarındakiler "sahip~numara"
 const LEGACY_REPO = "/mesflit/reelix-feed/";
@@ -242,7 +288,7 @@ function setTopbar(mode, activeTab) {
 function teardown() {
   if (observer) observer.disconnect();
   observer = null; current = null;
-  view.querySelectorAll("video").forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); });
+  view.querySelectorAll("video, audio").forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); });
   view.replaceChildren();
 }
 
@@ -271,14 +317,26 @@ function renderFeed(list, startKey, opts = {}) {
 
 function activate(section) {
   if (current === section) return;
-  if (current) current.querySelector("video")?.pause();
+  if (current) {
+    current.querySelector("video")?.pause();
+    current.querySelector("audio")?.pause();
+    current.classList.remove("playing");
+  }
   current = section;
   const v = section.querySelector("video");
+  const bgAudio = !v ? section.querySelector("audio") : null;
   if (v) {
     if (!v.src) v.src = v.dataset.src;
     v.muted = state.muted;
     v.currentTime = 0;
-    v.play().catch(() => { v.muted = true; state.muted = true; updateMuteIcons(); v.play().catch(() => {}); });
+    v.play().then(() => section.classList.add("playing")).catch(() => { v.muted = true; state.muted = true; updateMuteIcons(); v.play().then(() => section.classList.add("playing")).catch(() => {}); });
+  } else if (bgAudio) {
+    if (!bgAudio.src) bgAudio.src = bgAudio.dataset.src;
+    bgAudio.muted = state.muted;
+    const startSec = Number(bgAudio.dataset.start || 0) / 1000;
+    const seekStart = () => { if (startSec > 0 && bgAudio.duration && startSec < bgAudio.duration) bgAudio.currentTime = startSec; };
+    if (bgAudio.readyState >= 1) seekStart(); else bgAudio.addEventListener("loadedmetadata", seekStart, { once: true });
+    bgAudio.play().then(() => section.classList.add("playing")).catch(() => {});
   }
   // sonrakini önceden yükle
   const next = section.nextElementSibling;
@@ -289,7 +347,16 @@ function activate(section) {
 
 function updateMuteIcons() {
   document.querySelectorAll(".mute .ms").forEach((el) => (el.textContent = state.muted ? "volume_off" : "volume_up"));
-  document.querySelectorAll(".reel video").forEach((v) => (v.muted = state.muted));
+  document.querySelectorAll(".reel video, .reel audio").forEach((v) => (v.muted = state.muted));
+  if (!state.muted && current) {
+    const a = current.querySelector("audio");
+    if (a && a.paused) a.play().then(() => current.classList.add("playing")).catch(() => {});
+  }
+}
+
+function setCleanMode(on) {
+  state.clean = on;
+  document.body.classList.toggle("clean-mode", on);
 }
 
 function photoSection(r) {
@@ -301,7 +368,14 @@ function photoSection(r) {
     dots?.querySelectorAll("span").forEach((d, j) => d.classList.toggle("on", j === i));
     if (counter) counter.textContent = `${i + 1}/${r.photos.length}`;
   }, { passive: true });
-  return [strip, dots, counter];
+  const extras = [];
+  if (r.audio) {
+    const a = h("audio", { "data-src": r.audio.url, "data-start": String(r.audio.startMs || 0), loop: true, preload: "none" });
+    a.muted = state.muted;
+    extras.push(a, h("button", { class: "mute", title: t("sound"), onclick: () => { state.muted = !state.muted; updateMuteIcons(); } },
+      icon(state.muted ? "volume_off" : "volume_up")));
+  }
+  return [strip, dots, counter, ...extras];
 }
 
 function reelSection(r) {
@@ -367,17 +441,49 @@ function reelShell(r, media, progress) {
       else { await navigator.clipboard.writeText(url); snack(t("linkCopied")); }
     } catch (_) {}
   };
+  const remixEl = r.remix
+    ? h("a", { class: "remix-pill", href: r.remix.repo ? `#/p/${encodeURIComponent(r.remix.author)}/${r.remix.number}` : `#/r/${r.remix.number}` },
+        icon("view_column"), `${t("duetWith")} @${r.remix.author}`)
+    : null;
+  let pollEl = null;
+  if (r.poll) {
+    const total = r.poll.options.reduce((s, o) => s + o.votes, 0);
+    pollEl = h("div", { class: "poll-card" },
+      h("div", { class: "poll-q" }, icon("poll"), r.poll.question),
+      ...r.poll.options.map((o) => {
+        const pct = total > 0 ? Math.round((o.votes * 100) / total) : 0;
+        return h("a", { class: "poll-opt", href: r.url, target: "_blank", rel: "noopener", title: t("voteOnGithub") },
+          h("span", { class: "poll-fill", style: `width:${pct}%` }),
+          h("span", { class: "poll-txt" }, o.text),
+          total > 0 ? h("span", { class: "poll-pct" }, pct + "%") : null);
+      }),
+      total > 0 ? h("div", { class: "poll-total" }, `${fmtNum(total)} ${t("votes")}`) : null);
+  }
+  const audioBar = r.audio
+    ? h("a", { class: "audio-bar", href: "#/a/" + encodeURIComponent(r.audio.url) },
+        icon("music_note"), h("span", {}, audioLabel(r.audio)))
+    : null;
+  const disc = r.audio
+    ? h("a", { class: "disc", href: "#/a/" + encodeURIComponent(r.audio.url), title: audioLabel(r.audio) },
+        r.audio.cover ? h("img", { src: r.audio.cover, alt: "", loading: "lazy" }) : icon("music_note"))
+    : null;
+  const exitClean = h("button", { class: "exit-clean", onclick: () => setCleanMode(false) }, icon("fullscreen_exit"), t("exitCleanMode"));
   return h("section", { class: "reel", "data-key": keyOf(r) },
     media,
     h("div", { class: "info" },
+      remixEl,
+      pollEl,
       h("a", { class: "author", href: "#/u/" + encodeURIComponent(r.author) },
         h("img", { src: r.avatarUrl, alt: "", loading: "lazy" }), "@" + r.author, h("time", {}, "· " + ago(r.createdAt) + (r.views > 0 ? " · " + fmtNum(r.views) + " " + t("views") : ""))),
-      captionEl, moreBtn),
+      captionEl, moreBtn, audioBar),
     h("div", { class: "side" },
       h("a", { class: "act", href: r.url, target: "_blank", rel: "noopener", title: t("likeOnGithub") }, icon("favorite"), fmtNum(r.likes)),
       h("button", { class: "act", onclick: () => openComments(r) }, icon("chat_bubble"), fmtNum(r.comments)),
       h("button", { class: "act", onclick: share }, icon("share"), t("share")),
-      h("a", { class: "act", href: r.url, target: "_blank", rel: "noopener", title: "GitHub" }, icon("open_in_new"), "")),
+      h("button", { class: "act", onclick: () => setCleanMode(!state.clean), title: t("cleanMode") }, icon("fullscreen"), ""),
+      h("a", { class: "act", href: r.url, target: "_blank", rel: "noopener", title: "GitHub" }, icon("open_in_new"), ""),
+      disc),
+    exitClean,
     progress);
 }
 
@@ -460,6 +566,27 @@ function loadCollections(login) {
   return collectionsCache.get(key);
 }
 
+const repostsCache = new Map();
+function loadReposts(login) {
+  const key = login.toLowerCase();
+  if (!repostsCache.has(key)) {
+    repostsCache.set(key, fetch(`https://raw.githubusercontent.com/${encodeURIComponent(login)}/reels-media/HEAD/reposts.json`)
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((d) => {
+        if (!d || !Array.isArray(d.items)) return [];
+        return d.items.map((x) => {
+          const live = state.byId.get(x.id);
+          if (live) return live;
+          const r = parseReel({ id: x.id, number: x.n, title: x.ti || "", body: "", url: x.u, author: x.a, avatarUrl: x.av,
+            createdAt: x.t, likes: x.lk || 0, comments: x.cm || 0, views: x.vw || 0, recentComments: [] });
+          Object.assign(r, { thumb: x.th || (x.p || [])[0] || null, video: x.v || null, photos: x.p || [], caption: x.c || x.ti || "" });
+          return r;
+        });
+      }));
+  }
+  return repostsCache.get(key);
+}
+
 /** Profil reelleri: sabitlenenler en üstte. */
 function profileReels(login, pinned = []) {
   const mine = state.reels.filter((r) => r.author.toLowerCase() === login.toLowerCase());
@@ -506,11 +633,20 @@ function renderProfile(login, tab = "reels") {
         icon("person_add"), t("followOnGithub"))),
     h("div", { class: "ptabs" },
       h("a", { class: tab === "reels" ? "active" : "", href: "#/u/" + encodeURIComponent(login) }, icon("grid_on"), t("reels")),
+      h("a", { class: tab === "reposts" ? "active" : "", href: "#/u/" + encodeURIComponent(login) + "/reposts" }, icon("repeat"), t("reposts")),
       h("a", { class: tab === "saved" ? "active" : "", href: "#/u/" + encodeURIComponent(login) + "/saved" }, icon("bookmark"), t("saved"))),
     body);
   const loading = h("div", { class: "spinner" });
   body.replaceChildren(loading);
   const mySection = view.querySelector(".page-inner");
+  if (tab === "reposts") {
+    loadReposts(login).then((items) => {
+      if (!mySection.isConnected) return;
+      const link = (r) => (state.byId.has(r.id) ? shareHash(r) : r.url);
+      body.replaceChildren(items.length ? tiles(items, link) : h("p", { class: "empty" }, t("noReposts")));
+    });
+    return;
+  }
   loadCollections(login).then((d) => {
     if (!mySection.isConnected) return;
     if (tab === "reels") {
@@ -543,6 +679,23 @@ function renderTag(tag) {
     list.length ? tiles(list, (r) => `#/t/${encodeURIComponent(tag)}/${encodeURIComponent(keyOf(r))}`) : h("p", { class: "empty" }, t("noResults")));
 }
 
+function renderAudio(audioUrl) {
+  const list = state.reels.filter((r) => r.audio && r.audio.url === audioUrl)
+    .sort((a, b) => (b.audio.isOriginal ? 1 : 0) - (a.audio.isOriginal ? 1 : 0));
+  const orig = list.find((r) => r.audio.isOriginal) || list[0];
+  const info = orig ? orig.audio : { url: audioUrl, author: "", title: null, cover: null };
+  const player = h("audio", { src: audioUrl, controls: true, preload: "metadata", class: "audio-player" });
+  page(
+    h("div", { class: "audio-head" },
+      h("div", { class: "audio-cover" }, info.cover ? h("img", { src: info.cover, alt: "" }) : icon("music_note")),
+      h("div", { class: "audio-meta" },
+        h("h1", {}, info.author ? audioLabel(info) : t("audioPage")),
+        info.author ? h("a", { class: "audio-author", href: "#/u/" + encodeURIComponent(info.author) }, "@" + info.author) : null,
+        h("div", { class: "audio-count" }, `${fmtNum(list.length)} ${t("reels")}`))),
+    player,
+    list.length ? tiles(list, (r) => shareHash(r), orig ? [orig.id] : []) : h("p", { class: "empty" }, t("noReels")));
+}
+
 function renderSearch(q) {
   const s = q.trim().toLowerCase();
   if (s.startsWith("#")) { location.replace("#/t/" + encodeURIComponent(s.slice(1))); return; }
@@ -550,11 +703,24 @@ function renderSearch(q) {
   const reels = state.reels.filter((r) => r.caption.toLowerCase().includes(term) || r.author.toLowerCase().includes(term));
   const authors = [...new Set(state.reels.map((r) => r.author))].filter((a) => a.toLowerCase().includes(term) ||
     (state.users[a]?.name || "").toLowerCase().includes(term));
+  const audioMap = new Map();
+  for (const r of state.reels) {
+    if (!r.audio) continue;
+    const prev = audioMap.get(r.audio.url);
+    if (!prev) audioMap.set(r.audio.url, { audio: r.audio, count: 1, caption: r.caption });
+    else { prev.count++; if (r.audio.isOriginal) prev.audio = r.audio; }
+  }
+  const audios = [...audioMap.values()].filter((x) =>
+    x.audio.author.toLowerCase().includes(term) || (x.audio.title || "").toLowerCase().includes(term) || x.caption.toLowerCase().includes(term));
   page(
     authors.length ? h("h2", { class: "section-title" }, t("accounts")) : null,
     authors.map((a) => h("a", { class: "user-row", href: "#/u/" + encodeURIComponent(a) },
       h("img", { src: state.users[a]?.avatarUrl, alt: "", loading: "lazy" }),
       h("div", {}, a, state.users[a]?.name ? h("small", {}, state.users[a].name) : null))),
+    audios.length ? h("h2", { class: "section-title" }, t("audios")) : null,
+    audios.slice(0, 15).map((x) => h("a", { class: "user-row", href: "#/a/" + encodeURIComponent(x.audio.url) },
+      h("img", { src: x.audio.cover || "", alt: "", loading: "lazy" }),
+      h("div", {}, audioLabel(x.audio), h("small", {}, `@${x.audio.author} · ${fmtNum(x.count)} ${t("reels")}`)))),
     h("h2", { class: "section-title" }, t("reels")),
     reels.length ? tiles(reels, (r) => shareHash(r)) : h("p", { class: "empty" }, t("noResults")));
 }
@@ -607,11 +773,13 @@ async function route() {
     }
     case "u":
       if (parts[2] === "saved") return renderProfile(parts[1] || "", "saved");
+      if (parts[2] === "reposts") return renderProfile(parts[1] || "", "reposts");
       if (parts[2]) {
         const d = await loadCollections(parts[1]);
         return renderFeed(profileReels(parts[1], d.pinned), parts[2], { back: true });
       }
       return renderProfile(parts[1] || "");
+    case "a": return renderAudio(parts.slice(1).join("/"));
     case "t":
       if (parts[2]) return renderFeed(state.reels.filter((r) => r.tags.includes(parts[1].toLowerCase())), parts[2], { back: true });
       return renderTag(parts[1] || "");
@@ -658,11 +826,12 @@ function setup() {
     if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); current.previousElementSibling?.scrollIntoView({ behavior: "smooth" }); }
     if (e.key === " ") { e.preventDefault(); current.querySelector(".tap")?.click(); }
     if (e.key === "m") { state.muted = !state.muted; updateMuteIcons(); }
+    if (e.key === "c") { setCleanMode(!state.clean); }
   });
 
-  // Sekme gizlenince videoyu durdur
+  // Sekme gizlenince videoyu/sesi durdur
   document.addEventListener("visibilitychange", () => {
-    const v = current?.querySelector("video");
+    const v = current?.querySelector("video") || current?.querySelector("audio");
     if (!v) return;
     if (document.hidden) v.pause(); else v.play().catch(() => {});
   });
